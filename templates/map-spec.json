@@ -1,0 +1,15 @@
+{
+  "id": "NN_slug",
+  "name": "Map Name",
+  "version": 0,
+  "run_speed": 675,
+  "player_start": [0, 0, 100],
+  "blocks": [
+    { "id": "atk_spawn_floor", "type": "floor", "rect": [0, 0, 2000, 2000], "z": [-20, 0] }
+  ],
+  "zones": [
+    { "id": "atk_spawn", "kind": "spawn_atk", "label": "Attacker Spawn", "rect": [0, 0, 2000, 2000], "z": [0, 400] }
+  ],
+  "routes": [],
+  "labels": []
+}

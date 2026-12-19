@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+
+# Unreal (project lives in Unreal/)
+Unreal/**/Binaries/
+Unreal/**/DerivedDataCache/
+Unreal/**/Intermediate/
+Unreal/**/Saved/
+Unreal/**/.vs/
+Unreal/**/*.sln
+Unreal/**/*.VC.db
+Unreal/**/*.opensdf
+Unreal/**/*.sdf
+Unreal/**/*.suo
+Unreal/**/.idea/
+
+# OS / editor
+Thumbs.db
+.DS_Store
+*.tmp
