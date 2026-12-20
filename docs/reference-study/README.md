@@ -2,6 +2,11 @@
 
 These are written notes on shipped tactical-shooter maps: what makes them work, and what we'll borrow as **principles** (not layouts).
 
+## Notes
+
+- [Valorant map pool](valorant-maps.md): all 15 maps, cross-map principles, and a timing table to fill in from custom games
+- [Our collection vs the Valorant pool](collection-vs-valorant.md): measured comparison of our 11 maps against the pool's design principles (sites, mechanics, height, entrances, widths, callouts, timings), gaps ranked, candidate rules
+
 ## Rules
 
 - Commentary in your own words only. No coordinates, traced layouts, copied minimaps, or official art.

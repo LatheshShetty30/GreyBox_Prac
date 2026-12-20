@@ -1,0 +1,62 @@
+# 05 Monastery: original design. Units: metres. u -> right, v -> down. Defenders at the top.
+MAP = {
+    "id": "05_monastery",
+    "name": "Monastery",
+    "version": 1,
+    "theme": "Mountain monastery: terraces, cloister, long stairs",
+    "identity": "A climbing map: attackers start at 0 m, mid cloister is +1.5 m, both sites +3 m, defenders "
+                "+4.5 m. Every attack is uphill; long stair ramps are the main entries.",
+    "areas": [
+        ["Defender Spawn", [46, 4, 62, 14], 4.5, "spawn_def"],
+        ["Attacker Spawn", [46, 90, 62, 100], 0, "spawn_atk"],
+        # A
+        ["A Site", [6, 20, 32, 44], 3, "site"],
+        ["Bell Walk", [24, 6, 46, 12], 4.5, "floor"],
+        ["A Scriptorium", [6, 6, 16, 20], 3, "floor"],
+        ["A Terrace", [12, 44, 20, 52], 3, "floor"],
+        ["Orchard", [6, 66, 34, 80], 0, "floor"],
+        ["West Gate", [26, 80, 34, 95], 0, "floor"],
+        ["Lower Road West", [34, 90, 46, 95], 0, "floor"],
+        ["Herb Garden", [34, 70, 50, 74], 0, "floor"],
+        # mid
+        ["Cloister Court", [40, 40, 68, 62], 1.5, "floor"],
+        ["Prayer Steps", [50, 14, 58, 26], 4.5, "floor"],
+        ["Pilgrim Road", [50, 72, 58, 90], 0, "floor"],
+        # B
+        ["B Site", [76, 20, 102, 44], 3, "site"],
+        ["Abbot Walk", [62, 6, 84, 12], 4.5, "floor"],
+        ["B Refectory", [92, 6, 102, 20], 3, "floor"],
+        ["B Terrace", [88, 44, 96, 52], 3, "floor"],
+        ["Vineyard", [74, 66, 102, 80], 0, "floor"],
+        ["East Gate", [74, 80, 82, 95], 0, "floor"],
+        ["Lower Road East", [62, 90, 74, 95], 0, "floor"],
+        ["Well", [58, 70, 74, 74], 0, "floor"],
+    ],
+    "ramps": [
+        [[16, 6, 24, 12], 3, 4.5, "+u"],
+        [[84, 6, 92, 12], 4.5, 3, "+u"],
+        [[50, 26, 58, 40], 4.5, 1.5, "+v"],
+        [[50, 62, 58, 72], 1.5, 0, "+v"],
+        [[32, 40, 40, 46], 3, 1.5, "+u"],
+        [[68, 40, 76, 46], 1.5, 3, "+u"],
+        [[12, 52, 20, 66], 3, 0, "+v"],
+        [[88, 52, 96, 66], 3, 0, "+v"],
+    ],
+    "cover": [
+        [12, 26, 14, 28, 200], [14, 26, 16, 28, 100], [24, 32, 26, 34, 160], [8, 38, 10, 40, 100],
+        [28, 24, 30, 26, 200],
+        [94, 26, 96, 28, 200], [92, 26, 94, 28, 100], [82, 32, 84, 34, 160], [98, 38, 100, 40, 100],
+        [78, 24, 80, 26, 200],
+        [46, 46, 48, 48, 160], [60, 54, 62, 56, 160], [53, 50, 55, 52, 100],
+        [16, 72, 18, 74, 160], [90, 72, 92, 74, 160],
+    ],
+    "routes": [
+        ["def_to_A", "def", [[54, 9], [24, 9], [16, 9], [11, 13], [11, 22]], [5, 9]],
+        ["def_to_B", "def", [[54, 9], [84, 9], [92, 9], [97, 13], [97, 22]], [5, 9]],
+        ["atk_to_A_main", "atk", [[54, 95], [40, 92], [30, 92], [30, 80], [16, 67], [16, 44]], [11, 16]],
+        ["atk_to_B_main", "atk", [[54, 95], [68, 92], [78, 92], [78, 80], [92, 67], [92, 44]], [11, 16]],
+        ["atk_to_mid", "atk", [[54, 95], [54, 72], [54, 58]], [5, 9]],
+        ["def_rotate_A_B", "def", [[20, 40], [32, 43], [76, 43], [88, 40]], [10, 18]],
+        ["atk_rotate_A_B", "atk", [[16, 58], [16, 67], [34, 72], [74, 72], [92, 67], [92, 58]], [14, 26]],
+    ],
+}

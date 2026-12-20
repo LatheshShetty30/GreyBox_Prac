@@ -19,3 +19,11 @@ Unreal/**/.idea/
 Thumbs.db
 .DS_Store
 *.tmp
+
+# Reference images of shipped maps (official art) - keep local, never publish
+VALMAP_*
+reference-images/
+
+# All-maps video compilations: over GitHub's 100 MB file limit; rebuilt by run_ue_build.py --3d --reel / --pov
+portfolio/images/collection_showreel.mp4
+portfolio/images/collection_gameplay.mp4

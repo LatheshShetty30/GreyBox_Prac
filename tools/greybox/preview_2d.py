@@ -3,7 +3,7 @@
 Usage:
     python tools/greybox/preview_2d.py [path/to/spec.json] [--out file.png] [--no-routes]
 
-Orientation matches the UE Top viewport: +X up, +Y right.
+Orientation matches the UE5 Top viewport: +X points down, +Y points left.
 Default output: <map folder>/renders/preview.png
 """
 import argparse
@@ -95,7 +95,8 @@ def main():
         c = S.ZONE_COLORS.get(z.get("kind"), "#5c5f66")
         ax.add_patch(Rectangle((l, bo), w, h, fill=True, facecolor=colors.to_rgba(c, 0.07),
                                edgecolor=c, lw=1.4, ls="--", zorder=5))
-        ax.text(l + 40, bo + h - 40, z.get("label", z["id"]), color=c, fontsize=8, fontweight="bold",
+        # Axes are inverted (UE Top view), so the visual top-left corner is (max Y, min X).
+        ax.text(l + w - 40, bo + 40, z.get("label", z["id"]), color=c, fontsize=8, fontweight="bold",
                 ha="left", va="top", zorder=9)
 
     if not args.no_routes:
@@ -125,8 +126,9 @@ def main():
     if ps:
         ax.plot(ps[1], ps[0], marker="*", ms=10, color="#d9480f", zorder=11)
 
-    ax.set_xlim(ymin - pad, ymax + pad)
-    ax.set_ylim(xmin - pad, xmax + pad)
+    # UE5 Top viewport (verified in UE 5.6): +X points DOWN, +Y points LEFT.
+    ax.set_xlim(ymax + pad, ymin - pad)
+    ax.set_ylim(xmax + pad, xmin - pad)
     ax.set_aspect("equal")
     step = 1000 if max(w_cm, h_cm) < 15000 else 2000
     xt = range(int(math.floor((ymin - pad) / step) * step), int(ymax + pad) + 1, step)
@@ -135,8 +137,8 @@ def main():
     ax.set_yticks(list(yt)); ax.set_yticklabels([f"{v / 100:.0f}" for v in yt], fontsize=7)
     ax.grid(True, color="#dee2e6", lw=0.5, zorder=0)
     ax.set_axisbelow(True)
-    ax.set_xlabel("+Y (m) →", fontsize=8)
-    ax.set_ylabel("+X (m) →", fontsize=8)
+    ax.set_xlabel("← +Y (m)", fontsize=8)
+    ax.set_ylabel("+X (m) →  (down)", fontsize=8)
     ax.set_title(f"{spec.get('name')}  v{spec.get('version', '?')}   "
                  f"(top view, run {speed:.0f} cm/s)", fontsize=10)
     sm = cm.ScalarMappable(norm=norm, cmap=cmap)

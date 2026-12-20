@@ -1,0 +1,63 @@
+# 08 Greenhouse: original design. Units: metres. u -> right, v -> down. Defenders at the top.
+MAP = {
+    "id": "08_greenhouse",
+    "name": "Greenhouse",
+    "version": 1,
+    "theme": "Botanical glasshouses: palm house, fern walks, fountain court",
+    "identity": "Flat 3-site map with large open halls and heavy cover. B sits in the centre of the map "
+                "and is contested by both teams early; A and C are reached through wide glasshouse lobbies, "
+                "and two side walks (Fern / Moss) give defenders fast rotations.",
+    "areas": [
+        ["Defender Spawn", [58, 4, 74, 14], 0, "spawn_def"],
+        ["Attacker Spawn", [58, 88, 74, 100], 0, "spawn_atk"],
+        # defender side
+        ["West Path", [22, 6, 58, 12], 0, "floor"],
+        ["A Seed Store", [8, 6, 22, 22], 0, "floor"],
+        ["East Path", [74, 6, 110, 12], 0, "floor"],
+        ["C Tool Shed", [110, 6, 124, 22], 0, "floor"],
+        ["Glass Corridor", [62, 14, 70, 26], 0, "floor"],
+        # sites
+        ["A Site", [4, 22, 30, 46], 0, "site"],
+        ["B Site", [52, 26, 80, 46], 0, "site"],
+        ["C Site", [102, 22, 128, 46], 0, "site"],
+        ["Fern Walk", [30, 36, 52, 42], 0, "floor"],
+        ["Moss Walk", [80, 36, 102, 42], 0, "floor"],
+        # attacker side
+        ["A Main", [10, 46, 18, 62], 0, "floor"],
+        ["Palm House", [4, 62, 44, 76], 0, "floor"],
+        ["Orchid Room", [36, 42, 44, 62], 0, "floor"],
+        ["C Main", [114, 46, 122, 62], 0, "floor"],
+        ["Cactus House", [88, 62, 128, 76], 0, "floor"],
+        ["Lily Room", [88, 42, 96, 62], 0, "floor"],
+        ["B Steps", [60, 46, 72, 56], 0, "floor"],
+        ["Fountain", [52, 56, 80, 66], 0, "floor"],
+        ["Central Path", [62, 66, 70, 88], 0, "floor"],
+        ["Vine Arch", [44, 58, 52, 62], 0, "floor"],
+        ["Ivy Arch", [80, 58, 88, 62], 0, "floor"],
+        ["West Glasshouse", [36, 76, 58, 90], 0, "floor"],
+        ["East Glasshouse", [74, 76, 96, 90], 0, "floor"],
+    ],
+    "ramps": [],
+    "cover": [
+        [8, 28, 10, 30, 200], [10, 28, 12, 30, 100], [20, 32, 22, 34, 160], [14, 38, 16, 40, 100],
+        [24, 26, 26, 28, 200], [6, 42, 8, 44, 160],
+        [58, 32, 60, 34, 200], [60, 32, 62, 34, 100], [72, 30, 74, 32, 160], [66, 40, 68, 42, 100],
+        [76, 38, 78, 40, 200], [54, 40, 56, 42, 160],
+        [122, 28, 124, 30, 200], [120, 28, 122, 30, 100], [110, 32, 112, 34, 160], [116, 38, 118, 40, 100],
+        [106, 26, 108, 28, 200], [124, 42, 126, 44, 160],
+        [14, 66, 16, 68, 160], [24, 72, 26, 74, 100], [38, 66, 40, 68, 100],
+        [116, 66, 118, 68, 160], [106, 72, 108, 74, 100], [92, 66, 94, 68, 100],
+        [65, 59, 67, 63, 200],
+    ],
+    "routes": [
+        ["def_to_A", "def", [[66, 9], [22, 9], [15, 14], [15, 24]], [5, 10]],
+        ["def_to_B", "def", [[66, 9], [66, 20], [66, 30]], [2, 6]],
+        ["def_to_C", "def", [[66, 9], [110, 9], [117, 14], [117, 24]], [5, 10]],
+        ["atk_to_A_main", "atk", [[66, 94], [56, 88], [40, 82], [38, 76], [30, 72], [14, 64], [14, 46]], [11, 16]],
+        ["atk_to_B", "atk", [[66, 94], [66, 67], [62, 60], [62, 46]], [6, 12]],
+        ["atk_to_C_main", "atk", [[66, 94], [76, 88], [92, 82], [94, 76], [102, 72], [118, 64], [118, 46]], [11, 16]],
+        ["atk_to_mid", "atk", [[66, 94], [66, 67], [62, 60]], [5, 9]],
+        ["def_rotate_A_C", "def", [[20, 40], [30, 37], [102, 37], [112, 40]], [10, 18]],
+        ["atk_rotate_A_C", "atk", [[14, 56], [14, 64], [30, 70], [38, 76], [40, 82], [56, 89], [76, 89], [92, 82], [94, 76], [102, 70], [118, 64], [118, 56]], [14, 26]],
+    ],
+}

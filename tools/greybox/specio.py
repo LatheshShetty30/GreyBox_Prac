@@ -11,8 +11,10 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ACTIVE_MAP_FILE = Path(__file__).resolve().parent / "active_map.txt"
 
-BLOCK_TYPES = {"floor", "platform", "ramp", "wall", "cover", "ceiling", "mechanic"}
-ZONE_KINDS = {"site", "plant", "spawn_atk", "spawn_def", "area"}
+BLOCK_TYPES = {"floor", "platform", "ramp", "wall", "cover", "ceiling", "mechanic", "outline"}
+WALKABLE_TYPES = {"floor", "platform", "ramp"}
+BLOCKING_TYPES = {"wall", "cover", "mechanic"}
+ZONE_KINDS = {"site", "plant", "post", "spawn_atk", "spawn_def", "area"}
 TEAMS = {"atk", "def", "neutral"}
 RISE_DIRS = {"+x", "-x", "+y", "-y"}
 
@@ -24,6 +26,12 @@ MIN_WALL_HEIGHT = 400
 MAX_RAMP_DEG = 35.0
 GRID = 50
 
+# Spawn safety (docs/design-rules.md §9), checked by analysis.py on every collection map
+EYE_HEIGHT = 165               # cm above the floor, standing
+STEP_MAX = 60                  # cm, height change between neighbouring 50 cm cells without a ramp
+MIN_DEF_SPAWN_TO_SITE_S = 4.0  # shortest walk, spawn edge -> site edge
+MIN_ATK_SPAWN_TO_SITE_S = 9.0
+
 # Preview colours
 TYPE_COLORS = {
     "floor": "#c9c9c9",
@@ -33,6 +41,7 @@ TYPE_COLORS = {
     "cover": "#c8a165",
     "ceiling": "#4c566a",
     "mechanic": "#f08c00",
+    "outline": "#000000",
 }
 ZONE_COLORS = {
     "site": "#e03131",
@@ -82,3 +91,20 @@ def ramp_run_and_rise(block):
 def ramp_angle_deg(block):
     run, rise = ramp_run_and_rise(block)
     return math.degrees(math.atan2(rise, run)) if run > 0 else 90.0
+ENTRANCE_GROUP_M = 10.0           # openings closer than this (walking outside sites) are one entrance
+ATTACK_ENTRANCE_MAX_LEAD_S = 8.0  # an entrance attackers reach > 8 s after defenders is the defenders' own (calibrated on v2: attack entrances <= 5.7 s, defender doors >= 10 s)
+MIN_ATTACK_ENTRANCES = 2          # every site needs at least this many attacker entrances
+ATTACK_ENTRANCE_MAX_S = 18.0      # an entrance further than this from the attacker spawn does not count
+# design-rules §11 (v4, after the Valorant comparison)
+VERTICAL_ENTRANCE_LOOKBACK_M = 8.0  # an entrance is vertical if the last 8 m into it climb or drop
+VERTICAL_ENTRANCE_DZ = 100.0        # ... by at least 1 m
+LEVEL_MIN_DZ = 100.0                # floor heights this far apart are different levels
+MIN_LEVELS = 2
+RAISED_BAND_M = 6.0                 # a raised position may stand up to 6 m outside the site
+NARROW_M = 4.0                      # corridor floor this wide or less is "narrow"
+OPEN_M = 10.0                       # ... this wide or more is "open"
+MIN_NARROW_SHARE = 0.15
+MIN_OPEN_SHARE = 0.15
+MIN_ONE_WORD_SHARE = 0.5
+MIN_POST_PLANT = 2
+POST_PLANT_SPREAD_M = 8.0

@@ -16,7 +16,7 @@ brief.md ──► Claude writes spec.json ──► validate_spec.py (timings, 
 
 ## Quick start
 
-1. Python 3.10+ with `matplotlib` (`pip install matplotlib`).
+1. Python 3.10+ with `matplotlib` and `numpy` (`pip install matplotlib numpy`).
 2. Validate and preview the calibration map:
    ```bash
    python tools/greybox/validate_spec.py maps/00_metrics_gym/spec.json
@@ -30,7 +30,7 @@ brief.md ──► Claude writes spec.json ──► validate_spec.py (timings, 
 | # | Map | Concept | Status |
 |---|-----|---------|--------|
 | 00 | Metrics Gym | Calibration: cover heights, gap widths, ramp angles, run timing | pipeline test |
-| 01 | _tbd_ | | |
+| 01–11 | **Original map collection** | 11 static greyscale floor plans, 8 two-site and 3 three-site. See [maps/README.md](maps/README.md) | v1 |
 
 ## Docs
 

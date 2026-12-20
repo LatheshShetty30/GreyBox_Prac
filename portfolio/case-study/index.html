@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Greybox Lab case study</title>
+<meta name="claude:search" content="A level design portfolio case study: eleven original 5v5 tactical-shooter maps blocked out in Unreal Engine 5 through a Python pipeline built with Claude. It walks through the pipeline, route timing charts, three design reviews and the redesigns they caused, floor-plan captures, 3D showreels and first-person route runs, and a log of what broke. Bold poster look: dark and cream bands, chunky display type, lime and hot-pink accents.">
+<meta name="description" content="Level design case study: eleven original 5v5 tactical-shooter maps blocked out in Unreal Engine 5.6 through a Python pipeline built with Claude.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#121019}
+a{color:#CBFF3B}a:hover{color:#FF4FA0}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(48px,6vw,96px) max(5vw,18px)}
+.h2{font-family:Bungee,sans-serif;font-weight:400;font-size:clamp(30px,4vw,50px);line-height:1.04;margin:0;max-width:20ch;text-shadow:4px 4px 0 #FF4FA0}
+.tag{font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 14px}
+.h3{font-family:Bungee,sans-serif;font-weight:400;font-size:20px;line-height:1.2;margin:0}
+.p{margin:0 0 1em;max-width:66ch}
+.code{font-family:'JetBrains Mono',monospace;font-size:.88em;padding:1px 6px;border-radius:4px;background:rgba(127,127,127,.18);overflow-wrap:anywhere}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}.tbl th,.tbl td{text-align:left;padding:10px 12px;border-bottom:2px solid currentColor}.tbl th{font-family:'JetBrains Mono',monospace;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.dk .tbl th,.dk .tbl td{border-color:#3A3550}.lt .tbl th,.lt .tbl td{border-color:#D9CFB8}
+.pic{margin:0}.pic img{display:block;width:100%;height:auto;border:3px solid #15121C;border-radius:10px;box-shadow:7px 7px 0 #15121C}.dk .pic img{border-color:#CBFF3B;box-shadow:7px 7px 0 #FF4FA0}
+.pic figcaption{font-size:14.5px;margin-top:14px;max-width:60ch}
+.pair{display:grid;gap:36px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));margin-top:36px;align-items:start}
+.marq{display:flex;gap:40px;width:max-content;animation:mq 40s linear infinite}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion: reduce){.marq{animation:none}}
+.nav a{text-decoration:none;color:#EEE9F7;border:2px solid #3A3550;border-radius:999px;padding:10px 16px;font-family:'JetBrains Mono',monospace;font-size:13px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center}.nav a:hover{background:#CBFF3B;color:#121019;border-color:#CBFF3B}
+summary{cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:14px;padding:12px 0;min-height:44px}
+</style>
+</head>
+<body>
+<div style="background: #121019; color: #EEE9F7; font-family: 'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif; font-size: 17px; line-height: 1.6; overflow-x: clip">
+
+<!-- HERO -->
+<header class="band dk" style="padding-bottom: 72px">
+<div class="wrap" style="display: grid; gap: 56px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); align-items: center">
+<div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; background: #CBFF3B; color: #121019; padding: 6px 10px; border-radius: 4px">Level design case study</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; border: 2px solid #3A3550; padding: 4px 10px; border-radius: 4px">Unreal Engine 5.6</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; border: 2px solid #3A3550; padding: 4px 10px; border-radius: 4px">Python · Claude</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; border: 2px solid #3A3550; padding: 4px 10px; border-radius: 4px">Dec 2026</span>
+</div>
+<h1 style="font-family: Bungee, sans-serif; font-weight: 400; font-size: clamp(40px, 5.4vw, 74px); line-height: 1; margin: 0; color: #FFFFFF; text-shadow: 5px 5px 0 #FF4FA0">Eleven original 5v5 maps, from a written brief to an <span style="color: #CBFF3B">Unreal blockout</span></h1>
+<p style="font-size: clamp(17px, 1.5vw, 20px); color: #C9C3D8; margin: 28px 0 0; max-width: 60ch">I described each map in plain language. Claude turned it into layout code, Python tools timed every route against design targets, and an editor script builds all eleven maps in Unreal, captures them and checks the captures, in under a minute. Then two design reviews showed that passing every number had not made the maps good, so each review became part of the pipeline.</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 40px; max-width: 580px">
+<div style="background: #CBFF3B; color: #121019; border-radius: 12px; padding: 16px 18px; transform: rotate(-2deg); box-shadow: 5px 5px 0 #FF4FA0"><b style="display: block; font-family: Bungee, sans-serif; font-weight: 400; font-size: 40px; line-height: 1">11</b><span style="font-size: 14px; font-weight: 600">original maps: 8 two-site, 3 three-site</span></div>
+<div style="background: #FF4FA0; color: #121019; border-radius: 12px; padding: 16px 18px; transform: rotate(1.5deg); box-shadow: 5px 5px 0 #CBFF3B"><b style="display: block; font-family: Bungee, sans-serif; font-weight: 400; font-size: 40px; line-height: 1">83/83</b><span style="font-size: 14px; font-weight: 600">timed routes inside their target</span></div>
+<div style="background: #1D1A27; border: 3px solid #CBFF3B; border-radius: 12px; padding: 14px 16px; transform: rotate(1deg)"><b style="display: block; font-family: Bungee, sans-serif; font-weight: 400; font-size: 40px; line-height: 1; color: #CBFF3B">0</b><span style="font-size: 14px; color: #C9C3D8">spawn-to-spawn sightlines (v1: on 9 of 11 maps)</span></div>
+<div style="background: #1D1A27; border: 3px solid #FF4FA0; border-radius: 12px; padding: 14px 16px; transform: rotate(-1.5deg)"><b style="display: block; font-family: Bungee, sans-serif; font-weight: 400; font-size: 40px; line-height: 1; color: #FF4FA0">25/25</b><span style="font-size: 14px; color: #C9C3D8">sites with two attacker entrances, a raised position and a plant spot (v3: 0)</span></div>
+</div>
+</div>
+<figure class="pic" style="transform: rotate(1.5deg)">
+<img src="img/hero.webp" alt="Top-down greyscale floor plan of Observatory as captured in Unreal Engine: white corridors and three square sites lettered A, B and C, set in dark wall mass.">
+<figcaption style="color: #A9A3B8">Observatory v4, captured in Unreal. The solid dome stands in front of the defender spawn, so B (on a +3 m terrace) is a 5.2 s walk round the ring; in v1 it was 0.7 s. Each site has two ways in, a raised position (B's is the 4.5 m Dome platform) and a marked plant spot.</figcaption>
+</figure>
+</div>
+</header>
+
+<!-- MARQUEE -->
+<div aria-hidden="true" style="background: #CBFF3B; color: #121019; overflow: hidden; padding: 14px 0; transform: rotate(-1deg); margin: 0 -20px; border-top: 3px solid #121019; border-bottom: 3px solid #121019">
+<div class="marq" style="font-family: Bungee, sans-serif; font-size: 26px; white-space: nowrap">
+<span>FOUNDRY ✦ HARBOR ✦ OBSERVATORY ✦ QUARRY ✦ MONASTERY ✦ RAIL YARD ✦ CISTERN ✦ GREENHOUSE ✦ AIRFIELD ✦ MARKET ✦ CANAL ✦</span>
+<span>FOUNDRY ✦ HARBOR ✦ OBSERVATORY ✦ QUARRY ✦ MONASTERY ✦ RAIL YARD ✦ CISTERN ✦ GREENHOUSE ✦ AIRFIELD ✦ MARKET ✦ CANAL ✦</span>
+</div>
+</div>
+
+<!-- NAV -->
+<nav class="nav" aria-label="Sections" style="padding: 36px max(5vw, 18px) 8px">
+<div class="wrap" style="display: flex; flex-wrap: wrap; gap: 8px">
+<a href="#brief">Brief</a><a href="#pipeline">Pipeline</a><a href="#timings">Timings</a><a href="#review">Review 1</a><a href="#entrances">Review 2</a><a href="#valorant">Review 3</a><a href="#maps">The maps</a><a href="#compare">2D vs Unreal</a><a href="#threed">3D</a><a href="#runs">Runs</a><a href="#broke">What broke</a><a href="#gym">Metrics gym</a><a href="#takeaways">Takeaways</a>
+</div>
+</nav>
+
+<!-- BRIEF -->
+<section class="band dk" id="brief">
+<div class="wrap" style="display: grid; gap: 56px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr))">
+<div>
+<p class="tag" style="color: #CBFF3B">01 / The brief</p>
+<h2 class="h2" style="color: #FFFFFF">Competitive layouts, measured rather than eyeballed</h2>
+</div>
+<div>
+<p class="p">The goal was to practise tactical-shooter level design: 5v5 attack and defence, two or three bomb sites, three lanes, and spawn-to-site timings that let defenders set up before attackers arrive. Each map had to read as a clean greyscale floor plan in UE5, presented as a static top-down view with no player controls.</p>
+<p class="p">Two rules shaped the project. <b style="color: #CBFF3B">Every layout is original:</b> shipped maps were studied only in written notes, with no traced geometry or copied minimaps. <b style="color: #CBFF3B">Every change is logged:</b> the prompt, what changed, the validator output and the verdict, failures included.</p>
+<div style="display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); margin-top: 24px">
+<div style="background: #1D1A27; border: 2px solid #CBFF3B; border-radius: 14px; padding: 18px 20px"><p class="tag" style="color: #CBFF3B; margin-bottom: 8px">My part</p><span style="font-size: 15.5px">The brief and the design rules, the timing targets, playtesting the metrics gym, reviewing every build in the editor, the design reviews of v1 and v2 that sent the collection back twice, and the call to adopt every rule from the Valorant comparison.</span></div>
+<div style="background: #1D1A27; border: 2px solid #FF4FA0; border-radius: 14px; padding: 18px 20px"><p class="tag" style="color: #FF4FA0; margin-bottom: 8px">Claude's part</p><span style="font-size: 15.5px">Drafting layouts as code and writing all the tooling: compiler, validator, plan renderer, the UE build scripts and the capture checker.</span></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- PIPELINE -->
+<section class="band lt" id="pipeline" style="background: #F4EEDF; color: #15121C">
+<div class="wrap">
+<p class="tag" style="color: #B0145F">02 / Pipeline</p>
+<h2 class="h2" style="color: #15121C">One source file per map, checked at every step</h2>
+<ol style="list-style: none; padding: 0; margin: 40px 0 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr))">
+
+<li style="background: #FFFFFF; border: 3px solid #15121C; border-radius: 14px; padding: 16px 16px 18px; box-shadow: 5px 5px 0 #15121C">
+<span style="font-family: Bungee, sans-serif; font-size: 34px; line-height: 1; color: #B0145F">01</span>
+<h3 class="h3" style="margin: 8px 0; font-size: 17px">Brief</h3>
+<p style="font-size: 14.5px; margin: 0; line-height: 1.5"><span class="code">brief.md</span> theme, tactical identity, signature feature and callout names.</p>
+</li>
+
+<li style="background: #FFFFFF; border: 3px solid #15121C; border-radius: 14px; padding: 16px 16px 18px; box-shadow: 5px 5px 0 #15121C">
+<span style="font-family: Bungee, sans-serif; font-size: 34px; line-height: 1; color: #B0145F">02</span>
+<h3 class="h3" style="margin: 8px 0; font-size: 17px">Layout in metres</h3>
+<p style="font-size: 14.5px; margin: 0; line-height: 1.5"><span class="code">design.py</span> rooms, lanes, sites and floor heights as rectangles.</p>
+</li>
+
+<li style="background: #FFFFFF; border: 3px solid #15121C; border-radius: 14px; padding: 16px 16px 18px; box-shadow: 5px 5px 0 #15121C">
+<span style="font-family: Bungee, sans-serif; font-size: 34px; line-height: 1; color: #B0145F">03</span>
+<h3 class="h3" style="margin: 8px 0; font-size: 17px">Compile</h3>
+<p style="font-size: 14.5px; margin: 0; line-height: 1.5"><span class="code">mapgen.py</span> rasterise at 0.5 m, add wall masses and outlines, find the shortest walk through each route&#x27;s waypoints, and flag legs that detour.</p>
+</li>
+
+<li style="background: #FFFFFF; border: 3px solid #15121C; border-radius: 14px; padding: 16px 16px 18px; box-shadow: 5px 5px 0 #15121C">
+<span style="font-family: Bungee, sans-serif; font-size: 34px; line-height: 1; color: #B0145F">04</span>
+<h3 class="h3" style="margin: 8px 0; font-size: 17px">Validate</h3>
+<p style="font-size: 14.5px; margin: 0; line-height: 1.5"><span class="code">validate_spec.py</span> times every route at 675 cm/s, tests eye-height sightlines between the spawns, the shortest spawn → site walks, counts each site&#x27;s attacker entrances, and checks levels, widths, callouts and plant spots. Errors stop the build.</p>
+</li>
+
+<li style="background: #FFFFFF; border: 3px solid #15121C; border-radius: 14px; padding: 16px 16px 18px; box-shadow: 5px 5px 0 #15121C">
+<span style="font-family: Bungee, sans-serif; font-size: 34px; line-height: 1; color: #B0145F">05</span>
+<h3 class="h3" style="margin: 8px 0; font-size: 17px">Floor plan</h3>
+<p style="font-size: 14.5px; margin: 0; line-height: 1.5"><span class="code">render_floorplan.py</span> a greyscale architectural plan, plus checks.png with every sightline and spawn walk drawn on it.</p>
+</li>
+
+<li style="background: #FFFFFF; border: 3px solid #15121C; border-radius: 14px; padding: 16px 16px 18px; box-shadow: 5px 5px 0 #15121C">
+<span style="font-family: Bungee, sans-serif; font-size: 34px; line-height: 1; color: #B0145F">06</span>
+<h3 class="h3" style="margin: 8px 0; font-size: 17px">Build in Unreal</h3>
+<p style="font-size: 14.5px; margin: 0; line-height: 1.5"><span class="code">build_all_maps.py</span> one level per map, unlit greys, an orthographic camera, a PNG capture.</p>
+</li>
+
+<li style="background: #FFFFFF; border: 3px solid #15121C; border-radius: 14px; padding: 16px 16px 18px; box-shadow: 5px 5px 0 #15121C">
+<span style="font-family: Bungee, sans-serif; font-size: 34px; line-height: 1; color: #B0145F">07</span>
+<h3 class="h3" style="margin: 8px 0; font-size: 17px">Verify</h3>
+<p style="font-size: 14.5px; margin: 0; line-height: 1.5"><span class="code">run_ue_build.py</span> compares each capture with its spec for wall overlap, orientation and grey levels.</p>
+</li>
+
+</ol>
+<p style="font-size: 15px; color: #5E5869; margin-top: 28px; max-width: 80ch">The compiled <span class="code">spec.json</span> (centimetres, UE world coordinates) is the source of truth. One double-click on <span class="code">build_maps.bat</span> runs all seven steps for all eleven maps. After any layout change, <span class="code">collection_check.py</span> compares the eleven maps with each other.</p>
+</div>
+</section>
+
+<!-- TIMINGS -->
+<section class="band dk" id="timings">
+<div class="wrap">
+<p class="tag" style="color: #CBFF3B">03 / Timings</p>
+<h2 class="h2" style="color: #FFFFFF">All 83 routes land inside their timing targets (v4)</h2>
+<p style="font-size: 18px; color: #C9C3D8; margin: 20px 0 0; max-width: 66ch">Timing is the core of a tactical layout. Defenders must reach a site before attackers can hit it, and a fake should cost real time. Each route is a path through the spec, timed at the 675 cm/s design run speed.</p>
+<div role="img" aria-label="Dot chart: route times for 11 maps against target bands, in seconds from 0 to 26. Every dot sits inside its band." style="margin-top: 36px; background: #1D1A27; border-radius: 16px; padding: 12px 24px 8px">
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px 20px; padding: 14px 0; border-bottom: 1px solid #3A3550; align-items: center">
+<div style="max-width: 240px"><b style="display: block; font-family: Bungee, sans-serif; font-weight: 400; font-size: 15px">Defender spawn → site</b><span style="font-size: 13.5px; color: #A9A3B8">5–9 s; 3-site maps 5–10 s · 25 routes</span></div>
+<div style="position: relative; height: 58px; grid-column: span 3">
+<span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #3A3550; left: 0.00%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #3A3550; left: 18.52%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #3A3550; left: 37.04%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #3A3550; left: 55.56%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #3A3550; left: 74.07%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #3A3550; left: 92.59%"></span>
+<span style="position: absolute; top: 6px; bottom: 6px; background: #3B3552; border-radius: 6px; left: 18.52%; width: 14.81%"></span>
+<span style="position: absolute; top: 6px; bottom: 6px; border-radius: 6px; background: repeating-linear-gradient(135deg, #3B3552 0 4px, transparent 4px 8px); left: 33.33%; width: 3.70%"></span>
+<span title="Foundry · def_to_A: 5.9 s (target 5–9 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 21.85%; top: 12.0px"></span><span title="Foundry · def_to_B: 6.1 s (target 5–9 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 22.59%; top: 12.0px"></span><span title="Harbor · def_to_A: 5.8 s (target 5–9 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 21.48%; top: 18.4px"></span><span title="Harbor · def_to_B: 6.5 s (target 5–9 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 24.07%; top: 18.4px"></span><span title="Observatory · def_to_A: 8.1 s (target 5–10 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 30.00%; top: 24.8px"></span><span title="Observatory · def_to_B: 6.9 s (target 5–10 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 25.56%; top: 24.8px"></span><span title="Observatory · def_to_C: 8.3 s (target 5–10 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 30.74%; top: 24.8px"></span><span title="Quarry · def_to_A: 5.8 s (target 5–9 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 21.48%; top: 31.2px"></span><span title="Quarry · def_to_B: 5.6 s (target 5–9 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 20.74%; top: 31.2px"></span><span title="Monastery · def_to_A: 6.4 s (target 5–9 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 23.70%; top: 37.6px"></span><span title="Monastery · def_to_B: 7.8 s (target 5–9 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 28.89%; top: 37.6px"></span><span title="Rail Yard · def_to_A: 6.2 s (target 5–9 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 22.96%; top: 44.0px"></span><span title="Rail Yard · def_to_B: 7.3 s (target 5–9 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 27.04%; top: 44.0px"></span><span title="Cistern · def_to_A: 7.1 s (target 5–9 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 26.30%; top: 15.2px"></span><span title="Cistern · def_to_B: 6.5 s (target 5–9 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 24.07%; top: 15.2px"></span><span title="Greenhouse · def_to_A: 7.7 s (target 5–10 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 28.52%; top: 21.6px"></span><span title="Greenhouse · def_to_B: 7.7 s (target 5–10 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 28.52%; top: 21.6px"></span><span title="Greenhouse · def_to_C: 8.2 s (target 5–10 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 30.37%; top: 21.6px"></span><span title="Airfield · def_to_A: 6.3 s (target 5–9 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 23.33%; top: 28.0px"></span><span title="Airfield · def_to_B: 8.3 s (target 5–9 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 30.74%; top: 28.0px"></span><span title="Market · def_to_A: 5.5 s (target 5–9 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 20.37%; top: 34.4px"></span><span title="Market · def_to_B: 6.9 s (target 5–9 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 25.56%; top: 34.4px"></span><span title="Canal · def_to_A: 8.9 s (target 5–10 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 32.96%; top: 40.8px"></span><span title="Canal · def_to_B: 6.6 s (target 5–10 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 24.44%; top: 40.8px"></span><span title="Canal · def_to_C: 8.2 s (target 5–10 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 30.37%; top: 40.8px"></span>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px 20px; padding: 14px 0; border-bottom: 1px solid #3A3550; align-items: center">
+<div style="max-width: 240px"><b style="display: block; font-family: Bungee, sans-serif; font-weight: 400; font-size: 15px">Attacker spawn → mid</b><span style="font-size: 13.5px; color: #A9A3B8">5–9 s · 11 routes</span></div>
+<div style="position: relative; height: 58px; grid-column: span 3">
+<span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #3A3550; left: 0.00%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #3A3550; left: 18.52%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #3A3550; left: 37.04%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #3A3550; left: 55.56%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #3A3550; left: 74.07%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #3A3550; left: 92.59%"></span>
+<span style="position: absolute; top: 6px; bottom: 6px; background: #3B3552; border-radius: 6px; left: 18.52%; width: 14.81%"></span>
+
+<span title="Foundry · atk_to_mid: 8.3 s (target 5–9 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 30.74%; top: 12.0px"></span><span title="Harbor · atk_to_mid: 5.9 s (target 5–9 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 21.85%; top: 18.4px"></span><span title="Observatory · atk_to_mid: 5.6 s (target 5–9 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 20.74%; top: 24.8px"></span><span title="Quarry · atk_to_mid: 8.1 s (target 5–9 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 30.00%; top: 31.2px"></span><span title="Monastery · atk_to_mid: 5.2 s (target 5–9 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 19.26%; top: 37.6px"></span><span title="Rail Yard · atk_to_mid: 5.3 s (target 5–9 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 19.63%; top: 44.0px"></span><span title="Cistern · atk_to_mid: 8.8 s (target 5–9 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 32.59%; top: 15.2px"></span><span title="Greenhouse · atk_to_mid: 8.1 s (target 5–9 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 30.00%; top: 21.6px"></span><span title="Airfield · atk_to_mid: 7.6 s (target 5–9 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 28.15%; top: 28.0px"></span><span title="Market · atk_to_mid: 7.1 s (target 5–9 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 26.30%; top: 34.4px"></span><span title="Canal · atk_to_mid: 8.4 s (target 5–9 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 31.11%; top: 40.8px"></span>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px 20px; padding: 14px 0; border-bottom: 1px solid #3A3550; align-items: center">
+<div style="max-width: 240px"><b style="display: block; font-family: Bungee, sans-serif; font-weight: 400; font-size: 15px">Attacker spawn → site</b><span style="font-size: 13.5px; color: #A9A3B8">11–16 s; Cistern 10–15 s, Greenhouse&#x27;s central B 9–14 s · 25 routes</span></div>
+<div style="position: relative; height: 58px; grid-column: span 3">
+<span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #3A3550; left: 0.00%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #3A3550; left: 18.52%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #3A3550; left: 37.04%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #3A3550; left: 55.56%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #3A3550; left: 74.07%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #3A3550; left: 92.59%"></span>
+<span style="position: absolute; top: 6px; bottom: 6px; background: #3B3552; border-radius: 6px; left: 40.74%; width: 18.52%"></span>
+<span style="position: absolute; top: 6px; bottom: 6px; border-radius: 6px; background: repeating-linear-gradient(135deg, #3B3552 0 4px, transparent 4px 8px); left: 33.33%; width: 7.41%"></span>
+<span title="Foundry · atk_to_A_main: 12.1 s (target 11–16 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 44.81%; top: 12.0px"></span><span title="Foundry · atk_to_B_main: 12.7 s (target 11–16 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 47.04%; top: 12.0px"></span><span title="Harbor · atk_to_A_main: 11.6 s (target 11–16 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 42.96%; top: 18.4px"></span><span title="Harbor · atk_to_B_main: 14.1 s (target 11–16 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 52.22%; top: 18.4px"></span><span title="Observatory · atk_to_A_main: 11.4 s (target 11–16 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 42.22%; top: 24.8px"></span><span title="Observatory · atk_to_B: 11.6 s (target 11–16 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 42.96%; top: 24.8px"></span><span title="Observatory · atk_to_C_main: 11.9 s (target 11–16 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 44.07%; top: 24.8px"></span><span title="Quarry · atk_to_A_main: 11.1 s (target 11–16 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 41.11%; top: 31.2px"></span><span title="Quarry · atk_to_B_main: 12.2 s (target 11–16 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 45.19%; top: 31.2px"></span><span title="Monastery · atk_to_A_main: 15.4 s (target 11–16 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 57.04%; top: 37.6px"></span><span title="Monastery · atk_to_B_main: 13.6 s (target 11–16 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 50.37%; top: 37.6px"></span><span title="Rail Yard · atk_to_A_main: 14.3 s (target 11–16 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 52.96%; top: 44.0px"></span><span title="Rail Yard · atk_to_B_main: 15.7 s (target 11–16 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 58.15%; top: 44.0px"></span><span title="Cistern · atk_to_A_main: 10.1 s (target 10–15 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 37.41%; top: 15.2px"></span><span title="Cistern · atk_to_B_main: 12.8 s (target 10–15 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 47.41%; top: 15.2px"></span><span title="Greenhouse · atk_to_A_main: 14.4 s (target 11–16 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 53.33%; top: 21.6px"></span><span title="Greenhouse · atk_to_B: 10.8 s (target 9–14 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 40.00%; top: 21.6px"></span><span title="Greenhouse · atk_to_C_main: 12.6 s (target 11–16 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 46.67%; top: 21.6px"></span><span title="Airfield · atk_to_A_main: 15.1 s (target 11–16 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 55.93%; top: 28.0px"></span><span title="Airfield · atk_to_B_main: 14.6 s (target 11–16 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 54.07%; top: 28.0px"></span><span title="Market · atk_to_A_main: 13.7 s (target 11–16 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 50.74%; top: 34.4px"></span><span title="Market · atk_to_B_main: 11.0 s (target 11–16 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 40.74%; top: 34.4px"></span><span title="Canal · atk_to_A_main: 13.1 s (target 11–16 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 48.52%; top: 40.8px"></span><span title="Canal · atk_to_B: 12.3 s (target 11–16 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 45.56%; top: 40.8px"></span><span title="Canal · atk_to_C_main: 13.1 s (target 11–16 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 48.52%; top: 40.8px"></span>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px 20px; padding: 14px 0; border-bottom: 1px solid #3A3550; align-items: center">
+<div style="max-width: 240px"><b style="display: block; font-family: Bungee, sans-serif; font-weight: 400; font-size: 15px">Defender rotation</b><span style="font-size: 13.5px; color: #A9A3B8">10–18 s; compact maps 8–16 s · 11 routes</span></div>
+<div style="position: relative; height: 58px; grid-column: span 3">
+<span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #3A3550; left: 0.00%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #3A3550; left: 18.52%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #3A3550; left: 37.04%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #3A3550; left: 55.56%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #3A3550; left: 74.07%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #3A3550; left: 92.59%"></span>
+<span style="position: absolute; top: 6px; bottom: 6px; background: #3B3552; border-radius: 6px; left: 37.04%; width: 29.63%"></span>
+<span style="position: absolute; top: 6px; bottom: 6px; border-radius: 6px; background: repeating-linear-gradient(135deg, #3B3552 0 4px, transparent 4px 8px); left: 29.63%; width: 7.41%"></span>
+<span title="Foundry · def_rotate_A_B: 15.6 s (target 10–18 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 57.78%; top: 12.0px"></span><span title="Harbor · def_rotate_A_B: 15.9 s (target 10–18 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 58.89%; top: 18.4px"></span><span title="Observatory · def_rotate_A_C: 14.8 s (target 10–18 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 54.81%; top: 24.8px"></span><span title="Quarry · def_rotate_A_B: 15.5 s (target 10–18 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 57.41%; top: 31.2px"></span><span title="Monastery · def_rotate_A_B: 16.9 s (target 10–18 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 62.59%; top: 37.6px"></span><span title="Rail Yard · def_rotate_A_B: 12.2 s (target 8–16 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 45.19%; top: 44.0px"></span><span title="Cistern · def_rotate_A_B: 15.8 s (target 8–16 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 58.52%; top: 15.2px"></span><span title="Greenhouse · def_rotate_A_C: 16.2 s (target 10–18 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 60.00%; top: 21.6px"></span><span title="Airfield · def_rotate_A_B: 16.6 s (target 10–18 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 61.48%; top: 28.0px"></span><span title="Market · def_rotate_A_B: 12.3 s (target 10–18 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 45.56%; top: 34.4px"></span><span title="Canal · def_rotate_A_C: 15.0 s (target 10–18 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 55.56%; top: 40.8px"></span>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px 20px; padding: 14px 0; border-bottom: 1px solid #3A3550; align-items: center">
+<div style="max-width: 240px"><b style="display: block; font-family: Bungee, sans-serif; font-weight: 400; font-size: 15px">Attacker rotation</b><span style="font-size: 13.5px; color: #A9A3B8">14–26 s; Cistern 12–24 s · 11 routes</span></div>
+<div style="position: relative; height: 58px; grid-column: span 3">
+<span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #3A3550; left: 0.00%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #3A3550; left: 18.52%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #3A3550; left: 37.04%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #3A3550; left: 55.56%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #3A3550; left: 74.07%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #3A3550; left: 92.59%"></span>
+<span style="position: absolute; top: 6px; bottom: 6px; background: #3B3552; border-radius: 6px; left: 51.85%; width: 44.44%"></span>
+<span style="position: absolute; top: 6px; bottom: 6px; border-radius: 6px; background: repeating-linear-gradient(135deg, #3B3552 0 4px, transparent 4px 8px); left: 44.44%; width: 7.41%"></span>
+<span title="Foundry · atk_rotate_A_B: 25.1 s (target 14–26 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 92.96%; top: 12.0px"></span><span title="Harbor · atk_rotate_A_B: 25.7 s (target 14–26 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 95.19%; top: 18.4px"></span><span title="Observatory · atk_rotate_A_C: 25.5 s (target 14–26 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 94.44%; top: 24.8px"></span><span title="Quarry · atk_rotate_A_B: 23.4 s (target 14–26 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 86.67%; top: 31.2px"></span><span title="Monastery · atk_rotate_A_B: 17.2 s (target 14–26 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 63.70%; top: 37.6px"></span><span title="Rail Yard · atk_rotate_A_B: 14.3 s (target 14–26 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 52.96%; top: 44.0px"></span><span title="Cistern · atk_rotate_A_B: 15.4 s (target 12–24 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 57.04%; top: 15.2px"></span><span title="Greenhouse · atk_rotate_A_C: 17.6 s (target 14–26 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 65.19%; top: 21.6px"></span><span title="Airfield · atk_rotate_A_B: 17.1 s (target 14–26 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 63.33%; top: 28.0px"></span><span title="Market · atk_rotate_A_B: 18.7 s (target 14–26 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 69.26%; top: 34.4px"></span><span title="Canal · atk_rotate_A_C: 20.6 s (target 14–26 s)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #CBFF3B; box-shadow: 0 0 0 2px #1D1A27; left: 76.30%; top: 40.8px"></span>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 20px">
+<div></div>
+<div style="position: relative; height: 30px; grid-column: span 3">
+<i style="position: absolute; top: 8px; transform: translateX(-50%); font-style: normal; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9A3B8; left: 0.00%">0 s</i><i style="position: absolute; top: 8px; transform: translateX(-50%); font-style: normal; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9A3B8; left: 18.52%">5 s</i><i style="position: absolute; top: 8px; transform: translateX(-50%); font-style: normal; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9A3B8; left: 37.04%">10 s</i><i style="position: absolute; top: 8px; transform: translateX(-50%); font-style: normal; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9A3B8; left: 55.56%">15 s</i><i style="position: absolute; top: 8px; transform: translateX(-50%); font-style: normal; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9A3B8; left: 74.07%">20 s</i><i style="position: absolute; top: 8px; transform: translateX(-50%); font-style: normal; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9A3B8; left: 92.59%">25 s</i>
+</div>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px 24px; font-size: 14px; color: #A9A3B8; margin-top: 16px">
+<span style="display: inline-flex; align-items: center; gap: 8px"><i style="display: inline-block; width: 26px; height: 14px; border-radius: 3px; background: #3B3552"></i>Target band</span>
+<span style="display: inline-flex; align-items: center; gap: 8px"><i style="display: inline-block; width: 26px; height: 14px; border-radius: 3px; background: repeating-linear-gradient(135deg, #3B3552 0 4px, transparent 4px 8px); outline: 1px solid #3A3550"></i>Variant target used by some maps (compact or 3-site)</span>
+<span style="display: inline-flex; align-items: center; gap: 8px"><i style="display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: #CBFF3B"></i>One map's route. Hover for the details</span>
+</div>
+<details style="margin-top: 22px">
+<summary style="color: #CBFF3B">▸ Show all 83 routes as a table</summary>
+<div style="overflow-x: auto; max-height: 520px; overflow-y: auto"><table class="tbl"><thead><tr><th>Map</th><th>Route</th><th>Time (s)</th><th>Target (s)</th></tr></thead><tbody>
+<tr><td>Foundry</td><td><span class="code">def_to_A</span></td><td>5.9</td><td>5–9</td></tr><tr><td>Foundry</td><td><span class="code">def_to_B</span></td><td>6.1</td><td>5–9</td></tr><tr><td>Foundry</td><td><span class="code">atk_to_A_main</span></td><td>12.1</td><td>11–16</td></tr><tr><td>Foundry</td><td><span class="code">atk_to_B_main</span></td><td>12.7</td><td>11–16</td></tr><tr><td>Foundry</td><td><span class="code">atk_to_mid</span></td><td>8.3</td><td>5–9</td></tr><tr><td>Foundry</td><td><span class="code">def_rotate_A_B</span></td><td>15.6</td><td>10–18</td></tr><tr><td>Foundry</td><td><span class="code">atk_rotate_A_B</span></td><td>25.1</td><td>14–26</td></tr><tr><td>Harbor</td><td><span class="code">def_to_A</span></td><td>5.8</td><td>5–9</td></tr><tr><td>Harbor</td><td><span class="code">def_to_B</span></td><td>6.5</td><td>5–9</td></tr><tr><td>Harbor</td><td><span class="code">atk_to_A_main</span></td><td>11.6</td><td>11–16</td></tr><tr><td>Harbor</td><td><span class="code">atk_to_B_main</span></td><td>14.1</td><td>11–16</td></tr><tr><td>Harbor</td><td><span class="code">atk_to_mid</span></td><td>5.9</td><td>5–9</td></tr><tr><td>Harbor</td><td><span class="code">def_rotate_A_B</span></td><td>15.9</td><td>10–18</td></tr><tr><td>Harbor</td><td><span class="code">atk_rotate_A_B</span></td><td>25.7</td><td>14–26</td></tr><tr><td>Observatory</td><td><span class="code">def_to_A</span></td><td>8.1</td><td>5–10</td></tr><tr><td>Observatory</td><td><span class="code">def_to_B</span></td><td>6.9</td><td>5–10</td></tr><tr><td>Observatory</td><td><span class="code">def_to_C</span></td><td>8.3</td><td>5–10</td></tr><tr><td>Observatory</td><td><span class="code">atk_to_A_main</span></td><td>11.4</td><td>11–16</td></tr><tr><td>Observatory</td><td><span class="code">atk_to_B</span></td><td>11.6</td><td>11–16</td></tr><tr><td>Observatory</td><td><span class="code">atk_to_C_main</span></td><td>11.9</td><td>11–16</td></tr><tr><td>Observatory</td><td><span class="code">atk_to_mid</span></td><td>5.6</td><td>5–9</td></tr><tr><td>Observatory</td><td><span class="code">def_rotate_A_C</span></td><td>14.8</td><td>10–18</td></tr><tr><td>Observatory</td><td><span class="code">atk_rotate_A_C</span></td><td>25.5</td><td>14–26</td></tr><tr><td>Quarry</td><td><span class="code">def_to_A</span></td><td>5.8</td><td>5–9</td></tr><tr><td>Quarry</td><td><span class="code">def_to_B</span></td><td>5.6</td><td>5–9</td></tr><tr><td>Quarry</td><td><span class="code">atk_to_A_main</span></td><td>11.1</td><td>11–16</td></tr><tr><td>Quarry</td><td><span class="code">atk_to_B_main</span></td><td>12.2</td><td>11–16</td></tr><tr><td>Quarry</td><td><span class="code">atk_to_mid</span></td><td>8.1</td><td>5–9</td></tr><tr><td>Quarry</td><td><span class="code">def_rotate_A_B</span></td><td>15.5</td><td>10–18</td></tr><tr><td>Quarry</td><td><span class="code">atk_rotate_A_B</span></td><td>23.4</td><td>14–26</td></tr><tr><td>Monastery</td><td><span class="code">def_to_A</span></td><td>6.4</td><td>5–9</td></tr><tr><td>Monastery</td><td><span class="code">def_to_B</span></td><td>7.8</td><td>5–9</td></tr><tr><td>Monastery</td><td><span class="code">atk_to_A_main</span></td><td>15.4</td><td>11–16</td></tr><tr><td>Monastery</td><td><span class="code">atk_to_B_main</span></td><td>13.6</td><td>11–16</td></tr><tr><td>Monastery</td><td><span class="code">atk_to_mid</span></td><td>5.2</td><td>5–9</td></tr><tr><td>Monastery</td><td><span class="code">def_rotate_A_B</span></td><td>16.9</td><td>10–18</td></tr><tr><td>Monastery</td><td><span class="code">atk_rotate_A_B</span></td><td>17.2</td><td>14–26</td></tr><tr><td>Rail Yard</td><td><span class="code">def_to_A</span></td><td>6.2</td><td>5–9</td></tr><tr><td>Rail Yard</td><td><span class="code">def_to_B</span></td><td>7.3</td><td>5–9</td></tr><tr><td>Rail Yard</td><td><span class="code">atk_to_A_main</span></td><td>14.3</td><td>11–16</td></tr><tr><td>Rail Yard</td><td><span class="code">atk_to_B_main</span></td><td>15.7</td><td>11–16</td></tr><tr><td>Rail Yard</td><td><span class="code">atk_to_mid</span></td><td>5.3</td><td>5–9</td></tr><tr><td>Rail Yard</td><td><span class="code">def_rotate_A_B</span></td><td>12.2</td><td>8–16</td></tr><tr><td>Rail Yard</td><td><span class="code">atk_rotate_A_B</span></td><td>14.3</td><td>14–26</td></tr><tr><td>Cistern</td><td><span class="code">def_to_A</span></td><td>7.1</td><td>5–9</td></tr><tr><td>Cistern</td><td><span class="code">def_to_B</span></td><td>6.5</td><td>5–9</td></tr><tr><td>Cistern</td><td><span class="code">atk_to_A_main</span></td><td>10.1</td><td>10–15</td></tr><tr><td>Cistern</td><td><span class="code">atk_to_B_main</span></td><td>12.8</td><td>10–15</td></tr><tr><td>Cistern</td><td><span class="code">atk_to_mid</span></td><td>8.8</td><td>5–9</td></tr><tr><td>Cistern</td><td><span class="code">def_rotate_A_B</span></td><td>15.8</td><td>8–16</td></tr><tr><td>Cistern</td><td><span class="code">atk_rotate_A_B</span></td><td>15.4</td><td>12–24</td></tr><tr><td>Greenhouse</td><td><span class="code">def_to_A</span></td><td>7.7</td><td>5–10</td></tr><tr><td>Greenhouse</td><td><span class="code">def_to_B</span></td><td>7.7</td><td>5–10</td></tr><tr><td>Greenhouse</td><td><span class="code">def_to_C</span></td><td>8.2</td><td>5–10</td></tr><tr><td>Greenhouse</td><td><span class="code">atk_to_A_main</span></td><td>14.4</td><td>11–16</td></tr><tr><td>Greenhouse</td><td><span class="code">atk_to_B</span></td><td>10.8</td><td>9–14</td></tr><tr><td>Greenhouse</td><td><span class="code">atk_to_C_main</span></td><td>12.6</td><td>11–16</td></tr><tr><td>Greenhouse</td><td><span class="code">atk_to_mid</span></td><td>8.1</td><td>5–9</td></tr><tr><td>Greenhouse</td><td><span class="code">def_rotate_A_C</span></td><td>16.2</td><td>10–18</td></tr><tr><td>Greenhouse</td><td><span class="code">atk_rotate_A_C</span></td><td>17.6</td><td>14–26</td></tr><tr><td>Airfield</td><td><span class="code">def_to_A</span></td><td>6.3</td><td>5–9</td></tr><tr><td>Airfield</td><td><span class="code">def_to_B</span></td><td>8.3</td><td>5–9</td></tr><tr><td>Airfield</td><td><span class="code">atk_to_A_main</span></td><td>15.1</td><td>11–16</td></tr><tr><td>Airfield</td><td><span class="code">atk_to_B_main</span></td><td>14.6</td><td>11–16</td></tr><tr><td>Airfield</td><td><span class="code">atk_to_mid</span></td><td>7.6</td><td>5–9</td></tr><tr><td>Airfield</td><td><span class="code">def_rotate_A_B</span></td><td>16.6</td><td>10–18</td></tr><tr><td>Airfield</td><td><span class="code">atk_rotate_A_B</span></td><td>17.1</td><td>14–26</td></tr><tr><td>Market</td><td><span class="code">def_to_A</span></td><td>5.5</td><td>5–9</td></tr><tr><td>Market</td><td><span class="code">def_to_B</span></td><td>6.9</td><td>5–9</td></tr><tr><td>Market</td><td><span class="code">atk_to_A_main</span></td><td>13.7</td><td>11–16</td></tr><tr><td>Market</td><td><span class="code">atk_to_B_main</span></td><td>11.0</td><td>11–16</td></tr><tr><td>Market</td><td><span class="code">atk_to_mid</span></td><td>7.1</td><td>5–9</td></tr><tr><td>Market</td><td><span class="code">def_rotate_A_B</span></td><td>12.3</td><td>10–18</td></tr><tr><td>Market</td><td><span class="code">atk_rotate_A_B</span></td><td>18.7</td><td>14–26</td></tr><tr><td>Canal</td><td><span class="code">def_to_A</span></td><td>8.9</td><td>5–10</td></tr><tr><td>Canal</td><td><span class="code">def_to_B</span></td><td>6.6</td><td>5–10</td></tr><tr><td>Canal</td><td><span class="code">def_to_C</span></td><td>8.2</td><td>5–10</td></tr><tr><td>Canal</td><td><span class="code">atk_to_A_main</span></td><td>13.1</td><td>11–16</td></tr><tr><td>Canal</td><td><span class="code">atk_to_B</span></td><td>12.3</td><td>11–16</td></tr><tr><td>Canal</td><td><span class="code">atk_to_C_main</span></td><td>13.1</td><td>11–16</td></tr><tr><td>Canal</td><td><span class="code">atk_to_mid</span></td><td>8.4</td><td>5–9</td></tr><tr><td>Canal</td><td><span class="code">def_rotate_A_C</span></td><td>15.0</td><td>10–18</td></tr><tr><td>Canal</td><td><span class="code">atk_rotate_A_C</span></td><td>20.6</td><td>14–26</td></tr>
+</tbody></table></div>
+</details>
+<p style="font-size: 15px; color: #A9A3B8; margin-top: 22px; max-width: 80ch">The targets were revised once. The first draft (attacker to site 15–22 s, rotations 20–30 s) assumed bigger maps; across the 90–130 m footprints the collection settled on, those numbers would have made every map play like an open field. A second revision withdrew the 3-site exemption that let a central site sit 1–6 s from the defender spawn; see the review below.</p>
+</div>
+</section>
+
+<!-- REVIEW 1 -->
+<section class="band lt" id="review" style="background: #F4EEDF; color: #15121C">
+<div class="wrap">
+<p class="tag" style="color: #B0145F">04 / Review 1</p>
+<h2 class="h2" style="color: #15121C">Every route passed. The maps still weren't good.</h2>
+<div style="display: grid; gap: 48px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); margin-top: 28px">
+<div>
+<p style="font-size: 18px; color: #5E5869; margin: 0 0 18px">v1 had 83 of 83 routes inside target and zero validator errors. Then I reviewed it as a player:</p>
+<blockquote style="margin: 0; background: #FF4FA0; color: #15121C; border: 3px solid #15121C; border-radius: 20px 20px 20px 4px; padding: 20px 22px; font-size: 17px; font-weight: 600; box-shadow: 6px 6px 0 #15121C; transform: rotate(-1deg)">"the sites with 3 sites are really badly designed having direcr acess to site via spawn is bad design and also having line of site from spawn to other spwan means players can insta kill each others and why does all the maps look similar be better do not delete this make this part of creating maps"<cite style="display: block; font-style: normal; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 400; margin-top: 10px; text-transform: uppercase">My review of v1, verbatim, 2026-12-19</cite></blockquote>
+</div>
+<div>
+<p class="p">All three points were true, and none of them was a rule the validator knew. The 3-site maps used an exemption that let the central site sit next to the defender spawn. Nothing tested what a player standing in one spawn could see. And all eleven maps came from one template: defenders at top centre, attackers at bottom centre, mirrored sites.</p>
+<p class="p">The fix had two parts. First, the critique became rules: new validator errors and a collection-level check, so the next map can't repeat the mistake. Only then were the maps redesigned. v1 is archived, not deleted, with its numbers re-measured under the new rules.</p>
+</div>
+</div>
+<div style="overflow-x: auto; margin-top: 36px; background: #FFFFFF; border: 3px solid #15121C; border-radius: 14px; padding: 6px 8px">
+<table class="tbl"><thead><tr><th>Check</th><th>v1</th><th>v2</th></tr></thead><tbody>
+<tr><td>Maps where the spawns can see each other</td><td style="color: #6B6578">9 of 11 (up to 12,702 eye-point pairs)</td><td><b style="color: #B0145F">0</b></td></tr>
+<tr><td>Defender spawn → nearest site (min 4 s)</td><td style="color: #6B6578">0.7 s, 1.6 s, 1.9 s, 2.1 s on four maps</td><td><b style="color: #B0145F">4.6 s or more</b> everywhere</td></tr>
+<tr><td>Attacker spawn → site under 9 s</td><td style="color: #6B6578">9 maps</td><td><b style="color: #B0145F">0</b></td></tr>
+<tr><td>Attacker spawn sees into a site</td><td style="color: #6B6578">2 maps</td><td><b style="color: #B0145F">0</b></td></tr>
+<tr><td>Mirror-symmetric maps (max 3)</td><td style="color: #6B6578">10</td><td><b style="color: #B0145F">0</b></td></tr>
+<tr><td>Max layout similarity between two maps (under 0.60)</td><td style="color: #6B6578">0.73, 15 pairs over</td><td><b style="color: #B0145F">0.52</b></td></tr>
+<tr><td>Spawn arrangements (max 4 each)</td><td style="color: #6B6578">10 × end-to-end centred</td><td><b style="color: #B0145F">3 diagonal, 4 offset, 4 centred</b></td></tr>
+</tbody></table>
+</div>
+
+<h3 class="h3" style="margin-top: 48px; font-size: 22px">Shortest walk from each spawn to each site, v1 and v2</h3>
+<div role="img" aria-label="Dot chart: shortest spawn-to-site walks for all 11 maps, v1 as hollow rings and v2 as filled dots, against the minimums of 4 s for defenders and 9 s for attackers. Several v1 rings sit below the minimum; every v2 dot is above it." style="margin-top: 20px; background: #FFFFFF; border: 3px solid #15121C; border-radius: 14px; padding: 10px 22px 6px">
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px 20px; padding: 14px 0; border-bottom: 1px solid #D9CFB8; align-items: center">
+<div style="max-width: 240px"><b style="display: block; font-family: Bungee, sans-serif; font-weight: 400; font-size: 15px">Defender spawn → site</b><span style="font-size: 13.5px; color: #5E5869">minimum 4 s · v1 below it: 5 of 25 · v2: 0</span></div>
+<div style="position: relative; height: 58px; grid-column: span 3">
+<span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #E6DDC8; left: 0.00%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #E6DDC8; left: 13.33%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #E6DDC8; left: 26.67%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #E6DDC8; left: 40.00%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #E6DDC8; left: 53.33%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #E6DDC8; left: 66.67%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #E6DDC8; left: 80.00%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #E6DDC8; left: 93.33%"></span>
+<span style="position: absolute; top: 4px; bottom: 4px; left: 0; background: repeating-linear-gradient(135deg, #D9CFB8 0 3px, transparent 3px 8px); border-right: 2px solid #15121C; width: 26.67%"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 28.67%; width: 3.33%; top: 8.0px"></span>
+<span title="Foundry A · v1: 4.3 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 28.67%; top: 8.0px"></span>
+<span title="Foundry A · v2: 4.8 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 32.00%; top: 8.0px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 28.67%; width: 5.33%; top: 11.6px"></span>
+<span title="Foundry B · v1: 4.3 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 28.67%; top: 11.6px"></span>
+<span title="Foundry B · v2: 5.1 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 34.00%; top: 11.6px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 30.67%; width: 0.00%; top: 15.2px"></span>
+<span title="Harbor A · v1: 4.6 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 30.67%; top: 15.2px"></span>
+<span title="Harbor A · v2: 4.6 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 30.67%; top: 15.2px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 30.67%; width: 2.00%; top: 18.8px"></span>
+<span title="Harbor B · v1: 4.6 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 30.67%; top: 18.8px"></span>
+<span title="Harbor B · v2: 4.9 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 32.67%; top: 18.8px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 37.33%; width: 7.33%; top: 22.4px"></span>
+<span title="Observatory A · v1: 6.7 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 44.67%; top: 22.4px"></span>
+<span title="Observatory A · v2: 5.6 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 37.33%; top: 22.4px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 4.67%; width: 30.00%; top: 26.0px"></span>
+<span title="Observatory B · v1: 0.7 s (below the minimum)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 4.67%; top: 26.0px"></span>
+<span title="Observatory B · v2: 5.2 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 34.67%; top: 26.0px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 39.33%; width: 5.33%; top: 29.6px"></span>
+<span title="Observatory C · v1: 6.7 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 44.67%; top: 29.6px"></span>
+<span title="Observatory C · v2: 5.9 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 39.33%; top: 29.6px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 32.00%; width: 7.33%; top: 33.2px"></span>
+<span title="Quarry A · v1: 5.9 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 39.33%; top: 33.2px"></span>
+<span title="Quarry A · v2: 4.8 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 32.00%; top: 33.2px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 32.00%; width: 7.33%; top: 36.8px"></span>
+<span title="Quarry B · v1: 5.9 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 39.33%; top: 36.8px"></span>
+<span title="Quarry B · v2: 4.8 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 32.00%; top: 36.8px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 34.67%; width: 4.00%; top: 40.4px"></span>
+<span title="Monastery A · v1: 5.8 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 38.67%; top: 40.4px"></span>
+<span title="Monastery A · v2: 5.2 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 34.67%; top: 40.4px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 38.67%; width: 6.00%; top: 44.0px"></span>
+<span title="Monastery B · v1: 5.8 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 38.67%; top: 44.0px"></span>
+<span title="Monastery B · v2: 6.7 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 44.67%; top: 44.0px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 14.00%; width: 16.67%; top: 47.6px"></span>
+<span title="Rail Yard A · v1: 2.1 s (below the minimum)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 14.00%; top: 47.6px"></span>
+<span title="Rail Yard A · v2: 4.6 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 30.67%; top: 47.6px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 14.00%; width: 20.67%; top: 8.0px"></span>
+<span title="Rail Yard B · v1: 2.1 s (below the minimum)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 14.00%; top: 8.0px"></span>
+<span title="Rail Yard B · v2: 5.2 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 34.67%; top: 8.0px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 28.67%; width: 8.00%; top: 11.6px"></span>
+<span title="Cistern A · v1: 4.3 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 28.67%; top: 11.6px"></span>
+<span title="Cistern A · v2: 5.5 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 36.67%; top: 11.6px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 28.67%; width: 2.67%; top: 15.2px"></span>
+<span title="Cistern B · v1: 4.3 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 28.67%; top: 15.2px"></span>
+<span title="Cistern B · v2: 4.7 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 31.33%; top: 15.2px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 42.67%; width: 4.00%; top: 18.8px"></span>
+<span title="Greenhouse A · v1: 7.0 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 46.67%; top: 18.8px"></span>
+<span title="Greenhouse A · v2: 6.4 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 42.67%; top: 18.8px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 12.67%; width: 26.00%; top: 22.4px"></span>
+<span title="Greenhouse B · v1: 1.9 s (below the minimum)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 12.67%; top: 22.4px"></span>
+<span title="Greenhouse B · v2: 5.8 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 38.67%; top: 22.4px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 35.33%; width: 11.33%; top: 26.0px"></span>
+<span title="Greenhouse C · v1: 7.0 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 46.67%; top: 26.0px"></span>
+<span title="Greenhouse C · v2: 5.3 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 35.33%; top: 26.0px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 32.67%; width: 10.00%; top: 29.6px"></span>
+<span title="Airfield A · v1: 6.4 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 42.67%; top: 29.6px"></span>
+<span title="Airfield A · v2: 4.9 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 32.67%; top: 29.6px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 42.67%; width: 4.00%; top: 33.2px"></span>
+<span title="Airfield B · v1: 6.4 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 42.67%; top: 33.2px"></span>
+<span title="Airfield B · v2: 7.0 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 46.67%; top: 33.2px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 30.67%; width: 2.00%; top: 36.8px"></span>
+<span title="Market A · v1: 4.9 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 32.67%; top: 36.8px"></span>
+<span title="Market A · v2: 4.6 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 30.67%; top: 36.8px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 32.67%; width: 8.00%; top: 40.4px"></span>
+<span title="Market B · v1: 4.9 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 32.67%; top: 40.4px"></span>
+<span title="Market B · v2: 6.1 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 40.67%; top: 40.4px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 46.67%; width: 5.33%; top: 44.0px"></span>
+<span title="Canal A · v1: 7.0 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 46.67%; top: 44.0px"></span>
+<span title="Canal A · v2: 7.8 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 52.00%; top: 44.0px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 10.67%; width: 25.33%; top: 47.6px"></span>
+<span title="Canal B · v1: 1.6 s (below the minimum)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 10.67%; top: 47.6px"></span>
+<span title="Canal B · v2: 5.4 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 36.00%; top: 47.6px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 46.67%; width: 1.33%; top: 8.0px"></span>
+<span title="Canal C · v1: 7.0 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 46.67%; top: 8.0px"></span>
+<span title="Canal C · v2: 7.2 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 48.00%; top: 8.0px"></span>
+
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px 20px; padding: 14px 0; border-bottom: 1px solid #D9CFB8; align-items: center">
+<div style="max-width: 240px"><b style="display: block; font-family: Bungee, sans-serif; font-weight: 400; font-size: 15px">Attacker spawn → site</b><span style="font-size: 13.5px; color: #5E5869">minimum 9 s · v1 below it: 16 of 25 · v2: 0</span></div>
+<div style="position: relative; height: 58px; grid-column: span 3">
+<span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #E6DDC8; left: 0.00%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #E6DDC8; left: 13.33%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #E6DDC8; left: 26.67%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #E6DDC8; left: 40.00%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #E6DDC8; left: 53.33%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #E6DDC8; left: 66.67%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #E6DDC8; left: 80.00%"></span><span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #E6DDC8; left: 93.33%"></span>
+<span style="position: absolute; top: 4px; bottom: 4px; left: 0; background: repeating-linear-gradient(135deg, #D9CFB8 0 3px, transparent 3px 8px); border-right: 2px solid #15121C; width: 60.00%"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 58.00%; width: 14.67%; top: 8.0px"></span>
+<span title="Foundry A · v1: 8.7 s (below the minimum)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 58.00%; top: 8.0px"></span>
+<span title="Foundry A · v2: 10.9 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 72.67%; top: 8.0px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 58.00%; width: 20.67%; top: 11.6px"></span>
+<span title="Foundry B · v1: 8.7 s (below the minimum)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 58.00%; top: 11.6px"></span>
+<span title="Foundry B · v2: 11.8 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 78.67%; top: 11.6px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 58.67%; width: 7.33%; top: 15.2px"></span>
+<span title="Harbor A · v1: 8.8 s (below the minimum)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 58.67%; top: 15.2px"></span>
+<span title="Harbor A · v2: 9.9 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 66.00%; top: 15.2px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 56.67%; width: 8.00%; top: 18.8px"></span>
+<span title="Harbor B · v1: 8.5 s (below the minimum)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 56.67%; top: 18.8px"></span>
+<span title="Harbor B · v2: 9.7 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 64.67%; top: 18.8px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 54.67%; width: 24.00%; top: 22.4px"></span>
+<span title="Observatory A · v1: 8.2 s (below the minimum)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 54.67%; top: 22.4px"></span>
+<span title="Observatory A · v2: 11.8 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 78.67%; top: 22.4px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 66.00%; width: 7.33%; top: 26.0px"></span>
+<span title="Observatory B · v1: 9.9 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 66.00%; top: 26.0px"></span>
+<span title="Observatory B · v2: 11.0 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 73.33%; top: 26.0px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 54.67%; width: 22.00%; top: 29.6px"></span>
+<span title="Observatory C · v1: 8.2 s (below the minimum)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 54.67%; top: 29.6px"></span>
+<span title="Observatory C · v2: 11.5 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 76.67%; top: 29.6px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 50.00%; width: 16.00%; top: 33.2px"></span>
+<span title="Quarry A · v1: 7.5 s (below the minimum)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 50.00%; top: 33.2px"></span>
+<span title="Quarry A · v2: 9.9 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 66.00%; top: 33.2px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 50.00%; width: 23.33%; top: 36.8px"></span>
+<span title="Quarry B · v1: 7.5 s (below the minimum)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 50.00%; top: 36.8px"></span>
+<span title="Quarry B · v2: 11.0 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 73.33%; top: 36.8px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 57.33%; width: 24.67%; top: 40.4px"></span>
+<span title="Monastery A · v1: 8.6 s (below the minimum)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 57.33%; top: 40.4px"></span>
+<span title="Monastery A · v2: 12.3 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 82.00%; top: 40.4px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 57.33%; width: 4.67%; top: 44.0px"></span>
+<span title="Monastery B · v1: 8.6 s (below the minimum)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 57.33%; top: 44.0px"></span>
+<span title="Monastery B · v2: 9.3 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 62.00%; top: 44.0px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 67.33%; width: 7.33%; top: 47.6px"></span>
+<span title="Rail Yard A · v1: 10.1 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 67.33%; top: 47.6px"></span>
+<span title="Rail Yard A · v2: 11.2 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 74.67%; top: 47.6px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 66.67%; width: 3.33%; top: 8.0px"></span>
+<span title="Rail Yard B · v1: 10.0 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 66.67%; top: 8.0px"></span>
+<span title="Rail Yard B · v2: 10.5 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 70.00%; top: 8.0px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 54.00%; width: 10.00%; top: 11.6px"></span>
+<span title="Cistern A · v1: 8.1 s (below the minimum)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 54.00%; top: 11.6px"></span>
+<span title="Cistern A · v2: 9.6 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 64.00%; top: 11.6px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 54.00%; width: 12.67%; top: 15.2px"></span>
+<span title="Cistern B · v1: 8.1 s (below the minimum)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 54.00%; top: 15.2px"></span>
+<span title="Cistern B · v2: 10.0 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 66.67%; top: 15.2px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 62.67%; width: 24.67%; top: 18.8px"></span>
+<span title="Greenhouse A · v1: 9.4 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 62.67%; top: 18.8px"></span>
+<span title="Greenhouse A · v2: 13.1 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 87.33%; top: 18.8px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 42.00%; width: 20.67%; top: 22.4px"></span>
+<span title="Greenhouse B · v1: 6.3 s (below the minimum)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 42.00%; top: 22.4px"></span>
+<span title="Greenhouse B · v2: 9.4 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 62.67%; top: 22.4px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 62.67%; width: 1.33%; top: 26.0px"></span>
+<span title="Greenhouse C · v1: 9.4 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 62.67%; top: 26.0px"></span>
+<span title="Greenhouse C · v2: 9.6 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 64.00%; top: 26.0px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 53.33%; width: 29.33%; top: 29.6px"></span>
+<span title="Airfield A · v1: 8.0 s (below the minimum)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 53.33%; top: 29.6px"></span>
+<span title="Airfield A · v2: 12.4 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 82.67%; top: 29.6px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 54.67%; width: 24.67%; top: 33.2px"></span>
+<span title="Airfield B · v1: 8.2 s (below the minimum)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 54.67%; top: 33.2px"></span>
+<span title="Airfield B · v2: 11.9 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 79.33%; top: 33.2px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 61.33%; width: 3.33%; top: 36.8px"></span>
+<span title="Market A · v1: 9.2 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 61.33%; top: 36.8px"></span>
+<span title="Market A · v2: 9.7 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 64.67%; top: 36.8px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 61.33%; width: 0.00%; top: 40.4px"></span>
+<span title="Market B · v1: 9.2 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 61.33%; top: 40.4px"></span>
+<span title="Market B · v2: 9.2 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 61.33%; top: 40.4px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 75.33%; width: 2.67%; top: 44.0px"></span>
+<span title="Canal A · v1: 11.3 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 75.33%; top: 44.0px"></span>
+<span title="Canal A · v2: 11.7 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 78.00%; top: 44.0px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 48.00%; width: 23.33%; top: 47.6px"></span>
+<span title="Canal B · v1: 7.2 s (below the minimum)" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 48.00%; top: 47.6px"></span>
+<span title="Canal B · v2: 10.7 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 71.33%; top: 47.6px"></span>
+
+<span style="position: absolute; height: 1px; background: #C9BFA6; left: 75.33%; width: 3.33%; top: 8.0px"></span>
+<span title="Canal C · v1: 11.3 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid #6B6578; box-sizing: border-box; left: 75.33%; top: 8.0px"></span>
+<span title="Canal C · v2: 11.8 s" style="position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #E0167A; box-shadow: 0 0 0 2px #FFFFFF; left: 78.67%; top: 8.0px"></span>
+
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 20px">
+<div></div>
+<div style="position: relative; height: 30px; grid-column: span 3">
+<i style="position: absolute; top: 8px; transform: translateX(-50%); font-style: normal; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5E5869; left: 0.00%">0 s</i><i style="position: absolute; top: 8px; transform: translateX(-50%); font-style: normal; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5E5869; left: 13.33%">2 s</i><i style="position: absolute; top: 8px; transform: translateX(-50%); font-style: normal; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5E5869; left: 26.67%">4 s</i><i style="position: absolute; top: 8px; transform: translateX(-50%); font-style: normal; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5E5869; left: 40.00%">6 s</i><i style="position: absolute; top: 8px; transform: translateX(-50%); font-style: normal; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5E5869; left: 53.33%">8 s</i><i style="position: absolute; top: 8px; transform: translateX(-50%); font-style: normal; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5E5869; left: 66.67%">10 s</i><i style="position: absolute; top: 8px; transform: translateX(-50%); font-style: normal; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5E5869; left: 80.00%">12 s</i><i style="position: absolute; top: 8px; transform: translateX(-50%); font-style: normal; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5E5869; left: 93.33%">14 s</i>
+</div>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px 24px; font-size: 14px; color: #5E5869; margin-top: 14px">
+<span style="display: inline-flex; align-items: center; gap: 8px"><i style="display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 2px solid #6B6578; background: #FFFFFF"></i>v1</span>
+<span style="display: inline-flex; align-items: center; gap: 8px"><i style="display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: #E0167A"></i>v2</span>
+<span style="display: inline-flex; align-items: center; gap: 8px"><i style="display: inline-block; width: 26px; height: 14px; background: repeating-linear-gradient(135deg, #D9CFB8 0 3px, transparent 3px 8px); border-right: 2px solid #15121C"></i>Below the minimum: a validator error since the review</span>
+</div>
+
+<div class="pair">
+<figure class="pic"><img src="img/checks_v1.webp" alt="Greenhouse v1 check image: dozens of red sightlines run straight between the two spawns down the centre of the map, and the defender walk to B is 1.9 s."><figcaption><b>Greenhouse v1</b>, <span class="code">checks.png</span>. Red: 4,963 spawn-to-spawn sightlines down the middle. Defenders reach B in 1.9 s.</figcaption></figure>
+<figure class="pic"><img src="img/checks_v2.webp" alt="Greenhouse v2 check image: no red lines; orange defender walks go round a solid block to the three sites and blue attacker walks bend through the side paths."><figcaption><b>Greenhouse v2.</b> No red lines. The solid Palm House sits between B and the defenders (5.8 s), and the attackers' way into mid drops south first so no line from spawn reaches B.</figcaption></figure>
+</div>
+<div class="pair">
+<figure class="pic"><img src="img/masks_v1.webp" alt="Walkable areas of the eleven v1 maps side by side: nearly all share a symmetric frame with spawns top and bottom centre."><figcaption><b>v1, walkable area only.</b> Ten of eleven are mirror-symmetric with the same frame.</figcaption></figure>
+<figure class="pic"><img src="img/masks_v2.webp" alt="Walkable areas of the eleven v2 maps side by side: diagonal, offset and centred layouts with different skeletons."><figcaption><b>v2.</b> None is mirror-symmetric; the closest pair overlaps 0.52.</figcaption></figure>
+</div>
+
+<h3 class="h3" style="margin-top: 56px; font-size: 22px">How the critique became part of making a map</h3>
+<ul style="list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr))">
+
+<li style="background: #FFFFFF; border: 3px solid #15121C; border-radius: 14px; padding: 16px 18px; font-size: 15px; box-shadow: 5px 5px 0 #CBFF3B"><b style="display: block; font-family: Bungee, sans-serif; font-weight: 400; font-size: 15px; margin-bottom: 6px">No sightline between the spawns</b>Every eye-height point in one spawn is tested against every point in the other. Any clear line is an error.</li>
+
+<li style="background: #FFFFFF; border: 3px solid #15121C; border-radius: 14px; padding: 16px 18px; font-size: 15px; box-shadow: 5px 5px 0 #CBFF3B"><b style="display: block; font-family: Bungee, sans-serif; font-weight: 400; font-size: 15px; margin-bottom: 6px">Sites stay away from spawns</b>Defender spawn → site at least 4 s, attacker spawn → site at least 9 s, measured on the shortest walk. The attacker spawn must not see into a site.</li>
+
+<li style="background: #FFFFFF; border: 3px solid #15121C; border-radius: 14px; padding: 16px 18px; font-size: 15px; box-shadow: 5px 5px 0 #CBFF3B"><b style="display: block; font-family: Bungee, sans-serif; font-weight: 400; font-size: 15px; margin-bottom: 6px">No template</b>collection_check.py: at most 3 mirror-symmetric maps, no two maps over 0.60 similar, at most 4 maps per spawn arrangement.</li>
+
+<li style="background: #FFFFFF; border: 3px solid #15121C; border-radius: 14px; padding: 16px 18px; font-size: 15px; box-shadow: 5px 5px 0 #CBFF3B"><b style="display: block; font-family: Bungee, sans-serif; font-weight: 400; font-size: 15px; margin-bottom: 6px">Two ways into every site</b>Added after the second review (below): at least two attacker entrances per site, 10 m or more apart.</li>
+
+<li style="background: #FFFFFF; border: 3px solid #15121C; border-radius: 14px; padding: 16px 18px; font-size: 15px; box-shadow: 5px 5px 0 #CBFF3B"><b style="display: block; font-family: Bungee, sans-serif; font-weight: 400; font-size: 15px; margin-bottom: 6px">Height, widths, callouts, plant spots</b>Added after the Valorant comparison (below): two floor levels, a raised position at every site, narrow and open corridors, one-word callouts, and a plant spot whose post-plant positions all see it.</li>
+
+<li style="background: #FFFFFF; border: 3px solid #15121C; border-radius: 14px; padding: 16px 18px; font-size: 15px; box-shadow: 5px 5px 0 #CBFF3B"><b style="display: block; font-family: Bungee, sans-serif; font-weight: 400; font-size: 15px; margin-bottom: 6px">Doorways must be walkable</b>A route leg that walks more than 1.8× its straight distance is flagged. In v2 it found five doorways that were drawn but couldn&#x27;t be walked.</li>
+
+</ul>
+</div>
+</section>
+
+<!-- REVIEW 2 -->
+<section class="band dk" id="entrances">
+<div class="wrap">
+<p class="tag" style="color: #CBFF3B">05 / Review 2</p>
+<h2 class="h2" style="color: #FFFFFF">One way in is one way to play</h2>
+<div style="display: grid; gap: 48px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); margin-top: 28px">
+<div>
+<p style="font-size: 18px; color: #C9C3D8; margin: 0 0 18px">v2 passed every spawn and variety rule. Then I looked at how each site is attacked:</p>
+<blockquote style="margin: 0; background: #CBFF3B; color: #121019; border-radius: 20px 20px 4px 20px; padding: 20px 22px; font-size: 18px; font-weight: 600; box-shadow: 6px 6px 0 #FF4FA0; transform: rotate(1deg)">"why does some maps have one entry point for attatckers this makes games too predictive"<cite style="display: block; font-style: normal; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 400; margin-top: 10px; text-transform: uppercase">My review of v2, verbatim, 2026-12-19</cite></blockquote>
+</div>
+<div>
+<p class="p">A site with a single way in lets the defence stack one door, and every attack on it plays out the same way. Again, the validator had no rule for it, so the rule came first: <b style="color: #CBFF3B">every site needs two or more attacker entrances at least 10 m apart</b>, each reached by attackers within 18 s and no more than 8 s after the defenders.</p>
+<p class="p">Two doors side by side count as one, because one defender can watch both. Measured that way, v2 had <b style="color: #FF4FA0">15 of 25 sites with a single front, on 9 of 11 maps</b>. Only Foundry and Market passed unchanged. v2 is archived per map, re-measured with the final check.</p>
+</div>
+</div>
+<div style="overflow-x: auto; margin-top: 36px; background: #1D1A27; border-radius: 14px; padding: 6px 8px">
+<table class="tbl"><thead><tr><th>Map</th><th>Single-front sites in v2</th><th>v3 fix</th></tr></thead><tbody>
+<tr><td><b>Harbor</b></td><td style="color: #A9A3B8">B (two west doors side by side)</td><td>Hall Door from mid into B's north wall</td></tr>
+<tr><td><b>Observatory</b></td><td style="color: #A9A3B8">A, C</td><td>Star Corridor and Lens Corridor from the telescope halls</td></tr>
+<tr><td><b>Quarry</b></td><td style="color: #A9A3B8">A (two ramps 9 m apart)</td><td>Ridge drop moved 8 m south, 12 m from the Crusher door</td></tr>
+<tr><td><b>Monastery</b></td><td style="color: #A9A3B8">A</td><td>Cell Corridor from the Prayer Steps to A's east wall</td></tr>
+<tr><td><b>Rail Yard</b></td><td style="color: #A9A3B8">A, B</td><td>Signal Box door into A; B Switch door moved 10.5 m from the B Choke</td></tr>
+<tr><td><b>Cistern</b></td><td style="color: #A9A3B8">A (twin culverts and choke within 6 m)</td><td>A Choke moved 10 m west</td></tr>
+<tr><td><b>Greenhouse</b></td><td style="color: #A9A3B8">A, B, C</td><td>Glass Passage (into A and B) and Seedling Row (into C) from mid</td></tr>
+<tr><td><b>Airfield</b></td><td style="color: #A9A3B8">A, B</td><td>Taxi doors moved up the hangar sides, 13–16 m from the chokes</td></tr>
+<tr><td><b>Canal</b></td><td style="color: #A9A3B8">A, B</td><td>Lift Bridge and Sluice Bridge: two crossings per site</td></tr>
+</tbody></table>
+</div>
+<div class="pair">
+<figure class="pic"><img src="img/entrances_v2.webp" alt="Greenhouse v2 check image: each of the three grey-outlined sites has a single numbered blue disc marking its only attacker entrance."><figcaption style="color: #A9A3B8"><b style="color: #FFFFFF">Greenhouse v2</b>, re-measured. One blue disc per site: A from Seed Walk, B from two arches 8 m apart (one front), C from Moss Walk.</figcaption></figure>
+<figure class="pic"><img src="img/entrances_v3.webp" alt="Greenhouse v3 check image: every site has two numbered blue discs on different sides, fed by a new passage from mid."><figcaption style="color: #A9A3B8"><b style="color: #FFFFFF">Greenhouse v3.</b> Two discs per site. The Glass Passage gives A and B a door from mid, and Seedling Row drops from Arch South into C.</figcaption></figure>
+</div>
+<p style="font-size: 15px; color: #A9A3B8; margin-top: 28px; max-width: 80ch">Numbered blue discs: attacker entrances. Lines: the shortest walk to each site (blue attackers, orange defenders). Orange squares: the defenders' own doors. All 83 routes stayed inside target, the spawn rules still hold, and the collection check still passes (max similarity 0.51).</p>
+</div>
+</section>
+
+<!-- REVIEW 3 -->
+<section class="band lt" id="valorant" style="background: #F4EEDF; color: #15121C">
+<div class="wrap">
+<p class="tag" style="color: #B0145F">06 / Review 3</p>
+<h2 class="h2" style="color: #15121C">Measured against the Valorant map pool</h2>
+<div style="display: grid; gap: 48px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); margin-top: 28px">
+<div>
+<p style="font-size: 18px; color: #5E5869; margin: 0 0 14px">With the spawn and entrance rules in place, I asked for a comparison with the shipped Valorant maps: design principles only, in writing, with no layouts traced or reproduced.</p>
+<p class="p">Our side was measured from the specs. It found eight shortfalls. Five became candidate rules, and I adopted all of them:</p>
+<blockquote style="margin: 0; display: inline-block; background: #15121C; color: #CBFF3B; border-radius: 20px 20px 20px 4px; padding: 16px 26px; box-shadow: 6px 6px 0 #FF4FA0; transform: rotate(-2deg)"><span style="font-family: Bungee, sans-serif; font-size: 40px; line-height: 1">"all"</span><cite style="display: block; font-style: normal; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #EEE9F7; margin-top: 8px; text-transform: uppercase">My answer to "which of these should become real rules?", verbatim, 2026-12-19</cite></blockquote>
+</div>
+<div>
+<p class="p">Six of eleven maps were a single floor level, and 22 of 25 sites had no raised position near them. 71% of the floor pieces were exactly 6 m wide, so chokes never contrasted with open rooms. Only 13 of 192 callouts were one word, against the short calls a team actually shouts. No site had a plant spot.</p>
+<p class="p">As before, the rules went into the validator first; then every map was redesigned to pass them. v3 is archived per map, not deleted.</p>
+</div>
+</div>
+<div style="overflow-x: auto; margin-top: 36px; background: #FFFFFF; border: 3px solid #15121C; border-radius: 14px; padding: 6px 8px">
+<table class="tbl"><thead><tr><th>Rule (validator error)</th><th>v3</th><th>v4</th></tr></thead><tbody>
+<tr><td>At least 2 floor levels</td><td style="color: #6B6578">6 of 11 maps flat</td><td><b style="color: #B0145F">11 of 11</b> (2–4 levels)</td></tr>
+<tr><td>A raised position at every site</td><td style="color: #6B6578">3 of 25 sites</td><td><b style="color: #B0145F">25 of 25</b></td></tr>
+<tr><td>Width contrast: ≥ 15% of corridor floor 4 m or less, and ≥ 15% 10 m or more</td><td style="color: #6B6578">2 of 11 maps</td><td><b style="color: #B0145F">11 of 11</b> (17–39% narrow)</td></tr>
+<tr><td>One site per map with a third or vertical attacker entrance</td><td style="color: #6B6578">4 of 11 maps</td><td><b style="color: #B0145F">11 of 11</b></td></tr>
+<tr><td>No three-word callouts, at least half one word</td><td style="color: #6B6578">0 of 11 maps</td><td><b style="color: #B0145F">11 of 11</b> (169 of 214 one word)</td></tr>
+<tr><td>A plant spot whose marked post-plant positions all see it</td><td style="color: #6B6578">none</td><td><b style="color: #B0145F">25 of 25 sites</b>, 3 posts each</td></tr>
+</tbody></table>
+</div>
+<div class="pair">
+<figure class="pic"><img src="img/plan_v3.webp" alt="Greenhouse v3 floor plan: every corridor the same 6 m width, all floors at one level, sites with boxes but no plant spot."><figcaption><b>Greenhouse v3.</b> One level, 6 m lanes everywhere, long callouts ("Glass Passage", "Seedling Row"), no plant spots.</figcaption></figure>
+<figure class="pic"><img src="img/plan_v4.webp" alt="Greenhouse v4 floor plan: B sits on a raised dais with a stair in each doorway, outer paths narrowed to 4 m, every site has an X plant spot and ringed post-plant positions, and one-word callouts."><figcaption><b>Greenhouse v4.</b> B is a dais 1.5 m up with a stair in every doorway, the outer paths are 4 m against the open Fountain, and each site has a plant spot (X) with three post-plant positions (ringed dots).</figcaption></figure>
+</div>
+<div style="margin-top: 32px; background: #15121C; color: #EEE9F7; border-radius: 14px; padding: 18px 22px; font-size: 15px; max-width: 90ch"><b style="font-family: Bungee, sans-serif; font-weight: 400; color: #CBFF3B">Still open after v4</b>, and written down rather than hidden: almost every raised position is exactly 1.5 m above its site, which is the next sameness to break; no site has a third attacker entrance yet; the maps still have no signature mechanics and every wall is on a grid; and the Valorant timing column is empty until I measure it in custom games. All 83 routes stayed inside target, and the collection check still passes (max similarity 0.49).</div>
+</div>
+</section>
+
+<!-- MAPS -->
+<section class="band dk" id="maps">
+<div class="wrap">
+<p class="tag" style="color: #CBFF3B">07 / The collection (v4)</p>
+<h2 class="h2" style="color: #FFFFFF">Eleven layouts, eleven different skeletons</h2>
+<div style="display: grid; gap: 28px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); margin-top: 40px">
+
+<figure style="margin: 0; background: #1D1A27; border: 3px solid #3A3550; border-radius: 16px; padding: 12px 12px 18px">
+<div style="position: relative; background: #3A3A3A; border-radius: 10px; overflow: hidden; aspect-ratio: 1 / 1; display: grid; place-items: center">
+<img src="img/01_foundry.webp" alt="Foundry floor plan captured top-down in Unreal Engine" style="max-height: 100%; max-width: 100%; width: auto; display: block; object-fit: contain">
+<span style="position: absolute; top: 10px; left: 10px; font-family: Bungee, sans-serif; font-size: 18px; background: #CBFF3B; color: #121019; padding: 2px 9px; border-radius: 6px">01</span>
+</div>
+<h3 class="h3" style="margin: 16px 4px 4px; font-size: 22px; color: #FFFFFF">Foundry</h3>
+<p style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #FF4FA0; margin: 0 4px 10px; text-transform: uppercase; letter-spacing: .04em">2 sites · diagonal · 110 × 102 m · steelworks</p>
+<p style="font-size: 15px; margin: 0 4px; color: #C9C3D8">Spawns in opposite corners. A on the north wall with the raised Ladle in its corner; B a +1.5 m kiln floor with the Hopper above it. The Smelter links both but is walled off from both spawns.</p>
+</figure>
+
+<figure style="margin: 0; background: #1D1A27; border: 3px solid #3A3550; border-radius: 16px; padding: 12px 12px 18px">
+<div style="position: relative; background: #3A3A3A; border-radius: 10px; overflow: hidden; aspect-ratio: 1 / 1; display: grid; place-items: center">
+<img src="img/02_harbor.webp" alt="Harbor floor plan captured top-down in Unreal Engine" style="max-height: 100%; max-width: 100%; width: auto; display: block; object-fit: contain">
+<span style="position: absolute; top: 10px; left: 10px; font-family: Bungee, sans-serif; font-size: 18px; background: #CBFF3B; color: #121019; padding: 2px 9px; border-radius: 6px">02</span>
+</div>
+<h3 class="h3" style="margin: 16px 4px 4px; font-size: 22px; color: #FFFFFF">Harbor</h3>
+<p style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #FF4FA0; margin: 0 4px 10px; text-transform: uppercase; letter-spacing: .04em">2 sites · offset · 118 × 88 m · fishing harbour</p>
+<p style="font-size: 15px; margin: 0 4px; color: #C9C3D8">West to east round a solid harbour basin. A is a pier deck 1.5 m up, climbed from the Nets, the Office or the Slipway; B is an enclosed warehouse with a loft.</p>
+</figure>
+
+<figure style="margin: 0; background: #1D1A27; border: 3px solid #3A3550; border-radius: 16px; padding: 12px 12px 18px">
+<div style="position: relative; background: #3A3A3A; border-radius: 10px; overflow: hidden; aspect-ratio: 1 / 1; display: grid; place-items: center">
+<img src="img/03_observatory.webp" alt="Observatory floor plan captured top-down in Unreal Engine" style="max-height: 100%; max-width: 100%; width: auto; display: block; object-fit: contain">
+<span style="position: absolute; top: 10px; left: 10px; font-family: Bungee, sans-serif; font-size: 18px; background: #CBFF3B; color: #121019; padding: 2px 9px; border-radius: 6px">03</span>
+</div>
+<h3 class="h3" style="margin: 16px 4px 4px; font-size: 22px; color: #FFFFFF">Observatory</h3>
+<p style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #FF4FA0; margin: 0 4px 10px; text-transform: uppercase; letter-spacing: .04em">3 sites · centred · 122 × 110 m · hilltop observatory</p>
+<p style="font-size: 15px; margin: 0 4px; color: #C9C3D8">The dome stands in front of the defender spawn; B is a +3 m terrace with the Dome platform above it. Low flank sites A and C, each with a main and a corridor from mid.</p>
+</figure>
+
+<figure style="margin: 0; background: #1D1A27; border: 3px solid #3A3550; border-radius: 16px; padding: 12px 12px 18px">
+<div style="position: relative; background: #3A3A3A; border-radius: 10px; overflow: hidden; aspect-ratio: 1 / 1; display: grid; place-items: center">
+<img src="img/04_quarry.webp" alt="Quarry floor plan captured top-down in Unreal Engine" style="max-height: 100%; max-width: 100%; width: auto; display: block; object-fit: contain">
+<span style="position: absolute; top: 10px; left: 10px; font-family: Bungee, sans-serif; font-size: 18px; background: #CBFF3B; color: #121019; padding: 2px 9px; border-radius: 6px">04</span>
+</div>
+<h3 class="h3" style="margin: 16px 4px 4px; font-size: 22px; color: #FFFFFF">Quarry</h3>
+<p style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #FF4FA0; margin: 0 4px 10px; text-transform: uppercase; letter-spacing: .04em">2 sites · diagonal · 106 × 94 m · open-cut quarry</p>
+<p style="font-size: 15px; margin: 0 4px; color: #C9C3D8">Both sites are pits below a rim of 4 m cut paths; a +4.5 m ridge in the centre blocks the spawn line and drops into both pits.</p>
+</figure>
+
+<figure style="margin: 0; background: #1D1A27; border: 3px solid #3A3550; border-radius: 16px; padding: 12px 12px 18px">
+<div style="position: relative; background: #3A3A3A; border-radius: 10px; overflow: hidden; aspect-ratio: 1 / 1; display: grid; place-items: center">
+<img src="img/05_monastery.webp" alt="Monastery floor plan captured top-down in Unreal Engine" style="max-height: 100%; max-width: 100%; width: auto; display: block; object-fit: contain">
+<span style="position: absolute; top: 10px; left: 10px; font-family: Bungee, sans-serif; font-size: 18px; background: #CBFF3B; color: #121019; padding: 2px 9px; border-radius: 6px">05</span>
+</div>
+<h3 class="h3" style="margin: 16px 4px 4px; font-size: 22px; color: #FFFFFF">Monastery</h3>
+<p style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #FF4FA0; margin: 0 4px 10px; text-transform: uppercase; letter-spacing: .04em">2 sites · centred · 102 × 120 m · mountain monastery</p>
+<p style="font-size: 15px; margin: 0 4px; color: #C9C3D8">Every attack is uphill (0 → 1.5 → 3 m, defenders at 4.5 m). A has the Lectern, B the Pulpit, and the Tower stair rises right at B&#x27;s door.</p>
+</figure>
+
+<figure style="margin: 0; background: #1D1A27; border: 3px solid #3A3550; border-radius: 16px; padding: 12px 12px 18px">
+<div style="position: relative; background: #3A3A3A; border-radius: 10px; overflow: hidden; aspect-ratio: 1 / 1; display: grid; place-items: center">
+<img src="img/06_rail_yard.webp" alt="Rail Yard floor plan captured top-down in Unreal Engine" style="max-height: 100%; max-width: 100%; width: auto; display: block; object-fit: contain">
+<span style="position: absolute; top: 10px; left: 10px; font-family: Bungee, sans-serif; font-size: 18px; background: #CBFF3B; color: #121019; padding: 2px 9px; border-radius: 6px">06</span>
+</div>
+<h3 class="h3" style="margin: 16px 4px 4px; font-size: 22px; color: #FFFFFF">Rail Yard</h3>
+<p style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #FF4FA0; margin: 0 4px 10px; text-transform: uppercase; letter-spacing: .04em">2 sites · centred · 128 × 98 m · freight yard</p>
+<p style="font-size: 15px; margin: 0 4px; color: #C9C3D8">Three long lanes west to east. The south switch runs along a 1.5 m embankment that drops into B; the middle lane ends at a turntable in front of a solid engine shed.</p>
+</figure>
+
+<figure style="margin: 0; background: #1D1A27; border: 3px solid #3A3550; border-radius: 16px; padding: 12px 12px 18px">
+<div style="position: relative; background: #3A3A3A; border-radius: 10px; overflow: hidden; aspect-ratio: 1 / 1; display: grid; place-items: center">
+<img src="img/07_cistern.webp" alt="Cistern floor plan captured top-down in Unreal Engine" style="max-height: 100%; max-width: 100%; width: auto; display: block; object-fit: contain">
+<span style="position: absolute; top: 10px; left: 10px; font-family: Bungee, sans-serif; font-size: 18px; background: #CBFF3B; color: #121019; padding: 2px 9px; border-radius: 6px">07</span>
+</div>
+<h3 class="h3" style="margin: 16px 4px 4px; font-size: 22px; color: #FFFFFF">Cistern</h3>
+<p style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #FF4FA0; margin: 0 4px 10px; text-transform: uppercase; letter-spacing: .04em">2 sites · offset · 92 × 106 m · underground waterworks</p>
+<p style="font-size: 15px; margin: 0 4px; color: #C9C3D8">Compact tunnels. A shared tank opens into each site; the raised overflow channel ends in the Rise, a stair down into B.</p>
+</figure>
+
+<figure style="margin: 0; background: #1D1A27; border: 3px solid #3A3550; border-radius: 16px; padding: 12px 12px 18px">
+<div style="position: relative; background: #3A3A3A; border-radius: 10px; overflow: hidden; aspect-ratio: 1 / 1; display: grid; place-items: center">
+<img src="img/08_greenhouse.webp" alt="Greenhouse floor plan captured top-down in Unreal Engine" style="max-height: 100%; max-width: 100%; width: auto; display: block; object-fit: contain">
+<span style="position: absolute; top: 10px; left: 10px; font-family: Bungee, sans-serif; font-size: 18px; background: #CBFF3B; color: #121019; padding: 2px 9px; border-radius: 6px">08</span>
+</div>
+<h3 class="h3" style="margin: 16px 4px 4px; font-size: 22px; color: #FFFFFF">Greenhouse</h3>
+<p style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #FF4FA0; margin: 0 4px 10px; text-transform: uppercase; letter-spacing: .04em">3 sites · centred · 134 × 98 m · botanical glasshouses</p>
+<p style="font-size: 15px; margin: 0 4px; color: #C9C3D8">Three sites stacked north, centre and south. B is a glasshouse dais 1.5 m up, climbed from all four doors, with the Bench above it.</p>
+</figure>
+
+<figure style="margin: 0; background: #1D1A27; border: 3px solid #3A3550; border-radius: 16px; padding: 12px 12px 18px">
+<div style="position: relative; background: #3A3A3A; border-radius: 10px; overflow: hidden; aspect-ratio: 1 / 1; display: grid; place-items: center">
+<img src="img/09_airfield.webp" alt="Airfield floor plan captured top-down in Unreal Engine" style="max-height: 100%; max-width: 100%; width: auto; display: block; object-fit: contain">
+<span style="position: absolute; top: 10px; left: 10px; font-family: Bungee, sans-serif; font-size: 18px; background: #CBFF3B; color: #121019; padding: 2px 9px; border-radius: 6px">09</span>
+</div>
+<h3 class="h3" style="margin: 16px 4px 4px; font-size: 22px; color: #FFFFFF">Airfield</h3>
+<p style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #FF4FA0; margin: 0 4px 10px; text-transform: uppercase; letter-spacing: .04em">2 sites · offset · 130 × 110 m · regional airfield</p>
+<p style="font-size: 15px; margin: 0 4px; color: #C9C3D8">Long range. B Hangar stands on a 1.5 m plinth with a catwalk inside; each hangar has an outer-road choke and a taxi door off the 60 m apron.</p>
+</figure>
+
+<figure style="margin: 0; background: #1D1A27; border: 3px solid #3A3550; border-radius: 16px; padding: 12px 12px 18px">
+<div style="position: relative; background: #3A3A3A; border-radius: 10px; overflow: hidden; aspect-ratio: 1 / 1; display: grid; place-items: center">
+<img src="img/10_market.webp" alt="Market floor plan captured top-down in Unreal Engine" style="max-height: 100%; max-width: 100%; width: auto; display: block; object-fit: contain">
+<span style="position: absolute; top: 10px; left: 10px; font-family: Bungee, sans-serif; font-size: 18px; background: #CBFF3B; color: #121019; padding: 2px 9px; border-radius: 6px">10</span>
+</div>
+<h3 class="h3" style="margin: 16px 4px 4px; font-size: 22px; color: #FFFFFF">Market</h3>
+<p style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #FF4FA0; margin: 0 4px 10px; text-transform: uppercase; letter-spacing: .04em">2 sites · offset · 100 × 104 m · old-town bazaar</p>
+<p style="font-size: 15px; margin: 0 4px; color: #C9C3D8">Flipped, with attackers in the north. Dense alleys, and an upper street whose Weavers stair drops into B.</p>
+</figure>
+
+<figure style="margin: 0; background: #1D1A27; border: 3px solid #3A3550; border-radius: 16px; padding: 12px 12px 18px">
+<div style="position: relative; background: #3A3A3A; border-radius: 10px; overflow: hidden; aspect-ratio: 1 / 1; display: grid; place-items: center">
+<img src="img/11_canal.webp" alt="Canal floor plan captured top-down in Unreal Engine" style="max-height: 100%; max-width: 100%; width: auto; display: block; object-fit: contain">
+<span style="position: absolute; top: 10px; left: 10px; font-family: Bungee, sans-serif; font-size: 18px; background: #CBFF3B; color: #121019; padding: 2px 9px; border-radius: 6px">11</span>
+</div>
+<h3 class="h3" style="margin: 16px 4px 4px; font-size: 22px; color: #FFFFFF">Canal</h3>
+<p style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #FF4FA0; margin: 0 4px 10px; text-transform: uppercase; letter-spacing: .04em">3 sites · diagonal · 124 × 102 m · canal district</p>
+<p style="font-size: 15px; margin: 0 4px; color: #C9C3D8">A canal splits the map corner to corner. All three sites are on the defenders&#x27; bank, each with a raised post (Crane, Barge, Belfry); five bridges give every site two crossings.</p>
+</figure>
+
+</div>
+<p style="font-size: 15px; color: #A9A3B8; margin-top: 28px; max-width: 80ch">All images are top-down captures from Unreal Engine 5.6, straight from the automated build. Every layout was designed for this project and is not based on any shipped map.</p>
+</div>
+</section>
+
+<!-- COMPARE -->
+<section class="band lt" id="compare" style="background: #F4EEDF; color: #15121C">
+<div class="wrap">
+<p class="tag" style="color: #B0145F">08 / 2D vs Unreal</p>
+<h2 class="h2" style="color: #15121C">The 2D plan and the Unreal capture agree</h2>
+<p style="font-size: 18px; color: #5E5869; margin: 20px 0 0; max-width: 66ch">Both images come from the same spec. The checker compares where the walls fall, then checks the greys: floor 247 and wall 58 on all eleven maps, the exact palette values.</p>
+<div class="pair">
+<figure class="pic"><img src="img/compare_2d.webp" alt="Greenhouse 2D floor plan with title block, legend, hatched spawns, dashed site borders, plant spots and callouts."><figcaption><b>2D plan</b> from <span class="code">render_floorplan.py</span>, with legend, scale bar and hatched spawns.</figcaption></figure>
+<figure class="pic"><img src="img/compare_ue.webp" alt="Greenhouse captured top-down in Unreal Engine, matching the 2D plan."><figcaption><b>Unreal capture</b> of the same map. Wall overlap with the spec: 0.99 (0.98 to 0.99 across the collection, v4). Spawns are flat grey here rather than hatched.</figcaption></figure>
+</div>
+</div>
+</section>
+
+<!-- 3D -->
+<section class="band dk" id="threed">
+<div class="wrap">
+<p class="tag" style="color: #CBFF3B">09 / 3D</p>
+<h2 class="h2" style="color: #FFFFFF">The same specs, built in 3D</h2>
+<p style="font-size: 18px; color: #C9C3D8; margin: 20px 0 0; max-width: 70ch">The next request was short: <q style="color: #CBFF3B; font-family: 'JetBrains Mono', monospace; font-size: 14px">NOW MAKE 3D VERSIONS IN UNREAL ENGINE WITH ELEVEATION AND BOXES AS PROPS U CAN USE BLENDER AS WELL</q>. Each map now has a second Unreal level, built from the same <span class="code">spec.json</span> as the floor plan, and its own showreel below. Floors and platforms stand at their real heights, the 69 ramps are solid wedges, and the 188 cover boxes are crates modelled in Blender at exactly the cover sizes. Press Play and the template character starts in the attacker spawn, walking at the validator's 675 cm/s.</p>
+<h3 class="h3" style="margin-top: 40px; font-size: 24px">All eleven, one showreel each</h3>
+<p style="margin-top: 10px; max-width: 70ch; color: #A9A3B8">Each reel is rendered in Unreal from the 3D level: an orbit of the whole map, the attacker spawn, every site in letter order, then the plan view. 20 to 24 seconds, captions burned in.</p>
+<div style="display: grid; gap: 28px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); margin-top: 26px">
+
+<figure style="margin: 0">
+<div style="position: relative"><video controls preload="none" playsinline poster="video/01_foundry.jpg" aria-label="Foundry showreel still: the 3D level seen from above, with crates and site markings." style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; border: 3px solid #3A3550"><source src="video/01_foundry.mp4" type="video/mp4"></video></div>
+<figcaption style="font-size: 14.5px; color: #A9A3B8; margin-top: 10px"><b style="color: #FFFFFF; font-family: Bungee, sans-serif; font-weight: 400">01 Foundry</b> · 2 sites · diagonal · 110 × 102 m · steelworks</figcaption>
+</figure>
+
+<figure style="margin: 0">
+<div style="position: relative"><video controls preload="none" playsinline poster="video/02_harbor.jpg" aria-label="Harbor showreel still: the 3D level seen from above, with crates and site markings." style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; border: 3px solid #3A3550"><source src="video/02_harbor.mp4" type="video/mp4"></video></div>
+<figcaption style="font-size: 14.5px; color: #A9A3B8; margin-top: 10px"><b style="color: #FFFFFF; font-family: Bungee, sans-serif; font-weight: 400">02 Harbor</b> · 2 sites · offset · 118 × 88 m · fishing harbour</figcaption>
+</figure>
+
+<figure style="margin: 0">
+<div style="position: relative"><video controls preload="none" playsinline poster="video/03_observatory.jpg" aria-label="Observatory showreel still: the 3D level seen from above, with crates and site markings." style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; border: 3px solid #3A3550"><source src="video/03_observatory.mp4" type="video/mp4"></video></div>
+<figcaption style="font-size: 14.5px; color: #A9A3B8; margin-top: 10px"><b style="color: #FFFFFF; font-family: Bungee, sans-serif; font-weight: 400">03 Observatory</b> · 3 sites · centred · 122 × 110 m · hilltop observatory</figcaption>
+</figure>
+
+<figure style="margin: 0">
+<div style="position: relative"><video controls preload="none" playsinline poster="video/04_quarry.jpg" aria-label="Quarry showreel still: the 3D level seen from above, with crates and site markings." style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; border: 3px solid #3A3550"><source src="video/04_quarry.mp4" type="video/mp4"></video></div>
+<figcaption style="font-size: 14.5px; color: #A9A3B8; margin-top: 10px"><b style="color: #FFFFFF; font-family: Bungee, sans-serif; font-weight: 400">04 Quarry</b> · 2 sites · diagonal · 106 × 94 m · open-cut quarry</figcaption>
+</figure>
+
+<figure style="margin: 0">
+<div style="position: relative"><video controls preload="none" playsinline poster="video/05_monastery.jpg" aria-label="Monastery showreel still: the 3D level seen from above, with crates and site markings." style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; border: 3px solid #3A3550"><source src="video/05_monastery.mp4" type="video/mp4"></video></div>
+<figcaption style="font-size: 14.5px; color: #A9A3B8; margin-top: 10px"><b style="color: #FFFFFF; font-family: Bungee, sans-serif; font-weight: 400">05 Monastery</b> · 2 sites · centred · 102 × 120 m · mountain monastery</figcaption>
+</figure>
+
+<figure style="margin: 0">
+<div style="position: relative"><video controls preload="none" playsinline poster="video/06_rail_yard.jpg" aria-label="Rail Yard showreel still: the 3D level seen from above, with crates and site markings." style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; border: 3px solid #3A3550"><source src="video/06_rail_yard.mp4" type="video/mp4"></video></div>
+<figcaption style="font-size: 14.5px; color: #A9A3B8; margin-top: 10px"><b style="color: #FFFFFF; font-family: Bungee, sans-serif; font-weight: 400">06 Rail Yard</b> · 2 sites · centred · 128 × 98 m · freight yard</figcaption>
+</figure>
+
+<figure style="margin: 0">
+<div style="position: relative"><video controls preload="none" playsinline poster="video/07_cistern.jpg" aria-label="Cistern showreel still: the 3D level seen from above, with crates and site markings." style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; border: 3px solid #3A3550"><source src="video/07_cistern.mp4" type="video/mp4"></video></div>
+<figcaption style="font-size: 14.5px; color: #A9A3B8; margin-top: 10px"><b style="color: #FFFFFF; font-family: Bungee, sans-serif; font-weight: 400">07 Cistern</b> · 2 sites · offset · 92 × 106 m · underground waterworks</figcaption>
+</figure>
+
+<figure style="margin: 0">
+<div style="position: relative"><video controls preload="none" playsinline poster="video/08_greenhouse.jpg" aria-label="Greenhouse showreel still: the 3D level seen from above, with crates and site markings." style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; border: 3px solid #3A3550"><source src="video/08_greenhouse.mp4" type="video/mp4"></video></div>
+<figcaption style="font-size: 14.5px; color: #A9A3B8; margin-top: 10px"><b style="color: #FFFFFF; font-family: Bungee, sans-serif; font-weight: 400">08 Greenhouse</b> · 3 sites · centred · 134 × 98 m · botanical glasshouses</figcaption>
+</figure>
+
+<figure style="margin: 0">
+<div style="position: relative"><video controls preload="none" playsinline poster="video/09_airfield.jpg" aria-label="Airfield showreel still: the 3D level seen from above, with crates and site markings." style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; border: 3px solid #3A3550"><source src="video/09_airfield.mp4" type="video/mp4"></video></div>
+<figcaption style="font-size: 14.5px; color: #A9A3B8; margin-top: 10px"><b style="color: #FFFFFF; font-family: Bungee, sans-serif; font-weight: 400">09 Airfield</b> · 2 sites · offset · 130 × 110 m · regional airfield</figcaption>
+</figure>
+
+<figure style="margin: 0">
+<div style="position: relative"><video controls preload="none" playsinline poster="video/10_market.jpg" aria-label="Market showreel still: the 3D level seen from above, with crates and site markings." style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; border: 3px solid #3A3550"><source src="video/10_market.mp4" type="video/mp4"></video></div>
+<figcaption style="font-size: 14.5px; color: #A9A3B8; margin-top: 10px"><b style="color: #FFFFFF; font-family: Bungee, sans-serif; font-weight: 400">10 Market</b> · 2 sites · offset · 100 × 104 m · old-town bazaar</figcaption>
+</figure>
+
+<figure style="margin: 0">
+<div style="position: relative"><video controls preload="none" playsinline poster="video/11_canal.jpg" aria-label="Canal showreel still: the 3D level seen from above, with crates and site markings." style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; border: 3px solid #3A3550"><source src="video/11_canal.mp4" type="video/mp4"></video></div>
+<figcaption style="font-size: 14.5px; color: #A9A3B8; margin-top: 10px"><b style="color: #FFFFFF; font-family: Bungee, sans-serif; font-weight: 400">11 Canal</b> · 3 sites · diagonal · 124 × 102 m · canal district</figcaption>
+</figure>
+
+</div>
+<div class="pair">
+<figure class="pic"><img src="img/3d_site_foundry.webp" alt="Close-up of Foundry's A site: crates, the plant spot marked with a crossed square, and the raised Ladle position with its ramp."><figcaption style="color: #A9A3B8"><b style="color: #FFFFFF">Foundry A, close up.</b> The Ladle (left) is the raised position; the crossed square is the plant spot.</figcaption></figure>
+<figure class="pic"><img src="img/3d_site_monastery.webp" alt="Close-up of Monastery's A site: crates on a 1 m floor grid, the plant spot, the Lectern platform and its green ramp."><figcaption style="color: #A9A3B8"><b style="color: #FFFFFF">Monastery A, close up.</b> Every surface carries a 1 m grid, so the scale reads in Play.</figcaption></figure>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 16px; margin-top: 36px">
+<div style="background: #CBFF3B; color: #121019; border-radius: 12px; padding: 16px 18px"><b style="display: block; font-family: Bungee, sans-serif; font-weight: 400; font-size: 28px; line-height: 1.1">1,342/1,342</b><span style="font-size: 14px; font-weight: 600">height probes matching the spec</span></div>
+<div style="background: #1D1A27; border: 2px solid #3A3550; border-radius: 12px; padding: 16px 18px"><b style="display: block; font-family: Bungee, sans-serif; font-weight: 400; font-size: 28px; line-height: 1.1; color: #FF4FA0">188</b><span style="font-size: 14px; color: #A9A3B8">crates (100, 160 and 200 cm) from Blender</span></div>
+<div style="background: #1D1A27; border: 2px solid #3A3550; border-radius: 12px; padding: 16px 18px"><b style="display: block; font-family: Bungee, sans-serif; font-weight: 400; font-size: 28px; line-height: 1.1; color: #FF4FA0">69</b><span style="font-size: 14px; color: #A9A3B8">ramps as solid wedges</span></div>
+<div style="background: #1D1A27; border: 2px solid #3A3550; border-radius: 12px; padding: 16px 18px"><b style="display: block; font-family: Bungee, sans-serif; font-weight: 400; font-size: 28px; line-height: 1.1; color: #FF4FA0">~64 s</b><span style="font-size: 14px; color: #A9A3B8">to rebuild all eleven 3D levels</span></div>
+</div>
+<div style="display: grid; gap: 36px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); margin-top: 32px">
+<p class="p" style="margin: 0">A height probe traces straight down through the built level: at the centre of every floor, platform and crate, and a quarter, half and three quarters of the way up every ramp. It compares the height it hits with the spec. On the first full run, 12 probes missed. Eleven traced back to post-plant markers floating up to 75 cm above ramps, because mapgen had taken the ramp's top as their height. The twelfth landed exactly on the seam between two crates. The fix went into mapgen. The validator was never affected, because it samples heights from its own raster.</p>
+<p class="p" style="margin: 0">The close-ups also showed something no check had caught: almost every site uses the same crate arrangement. A pair near one wall, a 160 cm crate in the middle and singles in the corners, and Greenhouse A matches Canal A crate for crate. The variety check only compares walkable floor. It's logged as the next thing to fix.</p>
+</div>
+</div>
+</section>
+
+<!-- RUNS -->
+<section class="band lt" id="runs" style="background: #F4EEDF; color: #15121C">
+<div class="wrap">
+<p class="tag" style="color: #B0145F">10 / Runs</p>
+<h2 class="h2" style="color: #15121C">Every attack route, first person</h2>
+<p style="font-size: 18px; color: #5E5869; margin: 20px 0 0; max-width: 70ch">Next prompt: <q style="color: #B0145F; font-family: 'JetBrains Mono', monospace; font-size: 14px">now make gameplay videos</q>. The greyboxes have no players, weapons or rounds, so these are camera runs, not recorded play. A camera at 160 cm eye height follows each attacker route from spawn to site, the same shortest walk the validator times. It keeps 75 cm off the walls and moves at the design run speed of 675 cm/s. The stopwatch, route name and minimap are drawn onto the frames afterwards. Each run ends with the camera turning toward the site's plant spot.</p>
+<div style="display: grid; gap: 28px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); margin-top: 32px">
+
+<figure style="margin: 0">
+<div style="position: relative"><video controls preload="none" playsinline poster="video/01_foundry_pov.jpg" aria-label="Foundry first-person run still at eye height, with stopwatch and minimap." style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; border: 3px solid #15121C; box-shadow: 5px 5px 0 #FF4FA0"><source src="video/01_foundry_pov.mp4" type="video/mp4"></video></div>
+<figcaption style="font-size: 14.5px; color: #5E5869; margin-top: 12px"><b style="color: #15121C; font-family: Bungee, sans-serif; font-weight: 400">01 Foundry</b> · spawn → A 12.1 s · B 12.8 s</figcaption>
+</figure>
+
+<figure style="margin: 0">
+<div style="position: relative"><video controls preload="none" playsinline poster="video/02_harbor_pov.jpg" aria-label="Harbor first-person run still at eye height, with stopwatch and minimap." style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; border: 3px solid #15121C; box-shadow: 5px 5px 0 #FF4FA0"><source src="video/02_harbor_pov.mp4" type="video/mp4"></video></div>
+<figcaption style="font-size: 14.5px; color: #5E5869; margin-top: 12px"><b style="color: #15121C; font-family: Bungee, sans-serif; font-weight: 400">02 Harbor</b> · spawn → A 11.7 s · B 14.1 s</figcaption>
+</figure>
+
+<figure style="margin: 0">
+<div style="position: relative"><video controls preload="none" playsinline poster="video/03_observatory_pov.jpg" aria-label="Observatory first-person run still at eye height, with stopwatch and minimap." style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; border: 3px solid #15121C; box-shadow: 5px 5px 0 #FF4FA0"><source src="video/03_observatory_pov.mp4" type="video/mp4"></video></div>
+<figcaption style="font-size: 14.5px; color: #5E5869; margin-top: 12px"><b style="color: #15121C; font-family: Bungee, sans-serif; font-weight: 400">03 Observatory</b> · spawn → A 11.7 s · B 12.0 s · C 12.2 s</figcaption>
+</figure>
+
+<figure style="margin: 0">
+<div style="position: relative"><video controls preload="none" playsinline poster="video/04_quarry_pov.jpg" aria-label="Quarry first-person run still at eye height, with stopwatch and minimap." style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; border: 3px solid #15121C; box-shadow: 5px 5px 0 #FF4FA0"><source src="video/04_quarry_pov.mp4" type="video/mp4"></video></div>
+<figcaption style="font-size: 14.5px; color: #5E5869; margin-top: 12px"><b style="color: #15121C; font-family: Bungee, sans-serif; font-weight: 400">04 Quarry</b> · spawn → A 11.2 s · B 12.2 s</figcaption>
+</figure>
+
+<figure style="margin: 0">
+<div style="position: relative"><video controls preload="none" playsinline poster="video/05_monastery_pov.jpg" aria-label="Monastery first-person run still at eye height, with stopwatch and minimap." style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; border: 3px solid #15121C; box-shadow: 5px 5px 0 #FF4FA0"><source src="video/05_monastery_pov.mp4" type="video/mp4"></video></div>
+<figcaption style="font-size: 14.5px; color: #5E5869; margin-top: 12px"><b style="color: #15121C; font-family: Bungee, sans-serif; font-weight: 400">05 Monastery</b> · spawn → A 15.6 s · B 13.7 s</figcaption>
+</figure>
+
+<figure style="margin: 0">
+<div style="position: relative"><video controls preload="none" playsinline poster="video/06_rail_yard_pov.jpg" aria-label="Rail Yard first-person run still at eye height, with stopwatch and minimap." style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; border: 3px solid #15121C; box-shadow: 5px 5px 0 #FF4FA0"><source src="video/06_rail_yard_pov.mp4" type="video/mp4"></video></div>
+<figcaption style="font-size: 14.5px; color: #5E5869; margin-top: 12px"><b style="color: #15121C; font-family: Bungee, sans-serif; font-weight: 400">06 Rail Yard</b> · spawn → A 14.4 s · B 15.8 s</figcaption>
+</figure>
+
+<figure style="margin: 0">
+<div style="position: relative"><video controls preload="none" playsinline poster="video/07_cistern_pov.jpg" aria-label="Cistern first-person run still at eye height, with stopwatch and minimap." style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; border: 3px solid #15121C; box-shadow: 5px 5px 0 #FF4FA0"><source src="video/07_cistern_pov.mp4" type="video/mp4"></video></div>
+<figcaption style="font-size: 14.5px; color: #5E5869; margin-top: 12px"><b style="color: #15121C; font-family: Bungee, sans-serif; font-weight: 400">07 Cistern</b> · spawn → A 10.5 s · B 13.1 s</figcaption>
+</figure>
+
+<figure style="margin: 0">
+<div style="position: relative"><video controls preload="none" playsinline poster="video/08_greenhouse_pov.jpg" aria-label="Greenhouse first-person run still at eye height, with stopwatch and minimap." style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; border: 3px solid #15121C; box-shadow: 5px 5px 0 #FF4FA0"><source src="video/08_greenhouse_pov.mp4" type="video/mp4"></video></div>
+<figcaption style="font-size: 14.5px; color: #5E5869; margin-top: 12px"><b style="color: #15121C; font-family: Bungee, sans-serif; font-weight: 400">08 Greenhouse</b> · spawn → A 14.5 s · B 10.8 s · C 12.5 s</figcaption>
+</figure>
+
+<figure style="margin: 0">
+<div style="position: relative"><video controls preload="none" playsinline poster="video/09_airfield_pov.jpg" aria-label="Airfield first-person run still at eye height, with stopwatch and minimap." style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; border: 3px solid #15121C; box-shadow: 5px 5px 0 #FF4FA0"><source src="video/09_airfield_pov.mp4" type="video/mp4"></video></div>
+<figcaption style="font-size: 14.5px; color: #5E5869; margin-top: 12px"><b style="color: #15121C; font-family: Bungee, sans-serif; font-weight: 400">09 Airfield</b> · spawn → A 15.2 s · B 14.6 s</figcaption>
+</figure>
+
+<figure style="margin: 0">
+<div style="position: relative"><video controls preload="none" playsinline poster="video/10_market_pov.jpg" aria-label="Market first-person run still at eye height, with stopwatch and minimap." style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; border: 3px solid #15121C; box-shadow: 5px 5px 0 #FF4FA0"><source src="video/10_market_pov.mp4" type="video/mp4"></video></div>
+<figcaption style="font-size: 14.5px; color: #5E5869; margin-top: 12px"><b style="color: #15121C; font-family: Bungee, sans-serif; font-weight: 400">10 Market</b> · spawn → A 13.8 s · B 11.1 s</figcaption>
+</figure>
+
+<figure style="margin: 0">
+<div style="position: relative"><video controls preload="none" playsinline poster="video/11_canal_pov.jpg" aria-label="Canal first-person run still at eye height, with stopwatch and minimap." style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; border: 3px solid #15121C; box-shadow: 5px 5px 0 #FF4FA0"><source src="video/11_canal_pov.mp4" type="video/mp4"></video></div>
+<figcaption style="font-size: 14.5px; color: #5E5869; margin-top: 12px"><b style="color: #15121C; font-family: Bungee, sans-serif; font-weight: 400">11 Canal</b> · spawn → A 13.1 s · B 12.4 s · C 13.1 s</figcaption>
+</figure>
+
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 16px; margin-top: 36px">
+<div style="background: #15121C; color: #EEE9F7; border-radius: 12px; padding: 16px 18px"><b style="display: block; font-family: Bungee, sans-serif; font-weight: 400; font-size: 28px; line-height: 1.1; color: #CBFF3B">25</b><span style="font-size: 14px">runs, one per site</span></div>
+<div style="background: #FFFFFF; border: 3px solid #15121C; border-radius: 12px; padding: 14px 16px"><b style="display: block; font-family: Bungee, sans-serif; font-weight: 400; font-size: 28px; line-height: 1.1; color: #B0145F">10.5–15.8 s</b><span style="font-size: 14px; color: #5E5869">spawn to site, Cistern A to Rail Yard B</span></div>
+<div style="background: #FFFFFF; border: 3px solid #15121C; border-radius: 12px; padding: 14px 16px"><b style="display: block; font-family: Bungee, sans-serif; font-weight: 400; font-size: 28px; line-height: 1.1; color: #B0145F">≤ 0.4 s</b><span style="font-size: 14px; color: #5E5869">longer than the validator's time</span></div>
+<div style="background: #FFFFFF; border: 3px solid #15121C; border-radius: 12px; padding: 14px 16px"><b style="display: block; font-family: Bungee, sans-serif; font-weight: 400; font-size: 28px; line-height: 1.1; color: #B0145F">6 min 30 s</b><span style="font-size: 14px; color: #5E5869">all eleven back to back</span></div>
+</div>
+<p class="p" style="margin-top: 28px; max-width: 80ch">The validator's walk hugs corners. The camera's stays 75 cm out, so its runs are 0.0–0.4 s longer, most on Observatory and Cistern. Watching at eye height also showed things the plan doesn't. Rail Yard's B route is 15 s of narrow corridor with almost no change of view. On Harbor B, the Loft, the site's 1.5 m raised position, stands just inside the main entrance. The run ends facing its side wall, with the plant spot hidden behind it. That may be good cover or a blind entry; it needs a playtest. Both are logged for the next pass.</p>
+</div>
+</section>
+
+<!-- BROKE -->
+<section class="band dk" id="broke">
+<div class="wrap">
+<p class="tag" style="color: #CBFF3B">11 / What broke</p>
+<h2 class="h2" style="color: #FFFFFF">What the AI got wrong, and how each fix was found</h2>
+<p style="font-size: 18px; color: #C9C3D8; margin: 20px 0 0; max-width: 66ch">These all come from the process logs. Most were caught by a measurement, not by reading the code.</p>
+<ul style="list-style: none; padding: 0; margin: 36px 0 0; display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr))">
+
+<li style="background: #1D1A27; border-radius: 14px; padding: 18px 20px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #121019; background: #FF4FA0; padding: 3px 8px; border-radius: 4px">First UE build</span>
+<h3 class="h3" style="margin: 12px 0 8px; font-size: 17px; color: #FFFFFF">Guessed an engine material parameter</h3>
+<p style="font-size: 15px; margin: 0 0 8px; color: #C9C3D8">Every block came out white: the builder assumed the engine&#x27;s basic shape material had a Color parameter. It doesn&#x27;t.</p>
+<p style="font-size: 15px; margin: 0"><b style="color: #CBFF3B">Fix:</b> The builder now creates its own materials and repairs instances left by older runs on every build.</p>
+</li>
+
+<li style="background: #1D1A27; border-radius: 14px; padding: 18px 20px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #121019; background: #FF4FA0; padding: 3px 8px; border-radius: 4px">Metrics gym</span>
+<h3 class="h3" style="margin: 12px 0 8px; font-size: 17px; color: #FFFFFF">Preview rotated 180°</h3>
+<p style="font-size: 15px; margin: 0 0 8px; color: #C9C3D8">The AI assumed Unreal&#x27;s Top view shows +X up. The gym&#x27;s axis markers showed +X down and +Y left.</p>
+<p style="font-size: 15px; margin: 0"><b style="color: #CBFF3B">Fix:</b> Both preview axes inverted; the verified convention is written into the project rules.</p>
+</li>
+
+<li style="background: #1D1A27; border-radius: 14px; padding: 18px 20px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #121019; background: #FF4FA0; padding: 3px 8px; border-radius: 4px">Metrics gym</span>
+<h3 class="h3" style="margin: 12px 0 8px; font-size: 17px; color: #FFFFFF">Text labels, diagnosed wrong twice</h3>
+<p style="font-size: 15px; margin: 0 0 8px; color: #C9C3D8">Mirrored text was read as &quot;invisible from behind&quot;, so each label was doubled back-to-back, which stacked normal and mirrored text into garble.</p>
+<p style="font-size: 15px; margin: 0"><b style="color: #CBFF3B">Fix:</b> The real cause: the text is two-sided. One label each, turned to face the spawn side.</p>
+</li>
+
+<li style="background: #1D1A27; border-radius: 14px; padding: 18px 20px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #121019; background: #FF4FA0; padding: 3px 8px; border-radius: 4px">Metrics gym</span>
+<h3 class="h3" style="margin: 12px 0 8px; font-size: 17px; color: #FFFFFF">A 50 m track with no finish line</h3>
+<p style="font-size: 15px; margin: 0 0 8px; color: #C9C3D8">The run track existed only as a floating label and a line in the preview. Playtesting caught it.</p>
+<p style="font-size: 15px; margin: 0"><b style="color: #CBFF3B">Fix:</b> Orange start and finish lines on the floor, with 2.5 m posts on both sides.</p>
+</li>
+
+<li style="background: #1D1A27; border-radius: 14px; padding: 18px 20px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #121019; background: #FF4FA0; padding: 3px 8px; border-radius: 4px">Design rules</span>
+<h3 class="h3" style="margin: 12px 0 8px; font-size: 17px; color: #FFFFFF">Timing targets drafted for bigger maps</h3>
+<p style="font-size: 15px; margin: 0 0 8px; color: #C9C3D8">Attacker-to-site 15–22 s and rotations 20–30 s assumed large footprints. At 675 cm/s on 90–130 m maps, every layout would have felt like an open field.</p>
+<p style="font-size: 15px; margin: 0"><b style="color: #CBFF3B">Fix:</b> Targets revised to 11–16 s to a site main and 14–26 s for attacker rotations.</p>
+</li>
+
+<li style="background: #1D1A27; border-radius: 14px; padding: 18px 20px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #121019; background: #FF4FA0; padding: 3px 8px; border-radius: 4px">Automated build</span>
+<h3 class="h3" style="margin: 12px 0 8px; font-size: 17px; color: #FFFFFF">Unreal quit two frames into the script</h3>
+<p style="font-size: 15px; margin: 0 0 8px; color: #C9C3D8">Launching with -ExecutePythonScript closes the editor as soon as the script returns, long before eleven levels are built.</p>
+<p style="font-size: 15px; margin: 0"><b style="color: #CBFF3B">Fix:</b> A project startup hook that runs the build only when the driver sets GB_BOOT.</p>
+</li>
+
+<li style="background: #1D1A27; border-radius: 14px; padding: 18px 20px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #121019; background: #FF4FA0; padding: 3px 8px; border-radius: 4px">Automated build</span>
+<h3 class="h3" style="margin: 12px 0 8px; font-size: 17px; color: #FFFFFF">Editor crash while creating levels</h3>
+<p style="font-size: 15px; margin: 0 0 8px; color: #C9C3D8">Creating a level pumps the UI, which re-entered the per-tick runner: maps 2–4 started inside map 1, and the editor crashed.</p>
+<p style="font-size: 15px; margin: 0"><b style="color: #CBFF3B">Fix:</b> A re-entrancy guard. All eleven maps now build, save and capture in one pass.</p>
+</li>
+
+<li style="background: #1D1A27; border-radius: 14px; padding: 18px 20px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #121019; background: #FF4FA0; padding: 3px 8px; border-radius: 4px">Automated build</span>
+<h3 class="h3" style="margin: 12px 0 8px; font-size: 17px; color: #FFFFFF">A warning that pointed the wrong way</h3>
+<p style="font-size: 15px; margin: 0 0 8px; color: #C9C3D8">Every material logged &quot;could not set &#x27;Color&#x27;&quot;, yet the values were stored correctly. The setter&#x27;s return value is unreliable in UE 5.6.</p>
+<p style="font-size: 15px; margin: 0"><b style="color: #CBFF3B">Fix:</b> The builder reads each value back and warns only on a real mismatch.</p>
+</li>
+
+<li style="background: #1D1A27; border-radius: 14px; padding: 18px 20px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #121019; background: #FF4FA0; padding: 3px 8px; border-radius: 4px">v1 review</span>
+<h3 class="h3" style="margin: 12px 0 8px; font-size: 17px; color: #FFFFFF">Every number passed; the design didn&#x27;t</h3>
+<p style="font-size: 15px; margin: 0 0 8px; color: #C9C3D8">83 of 83 routes in target, yet 9 maps had spawn-to-spawn sightlines, four put a site 0.7–2.1 s from the defender spawn, and ten shared one template. The validator only checked what it was told to.</p>
+<p style="font-size: 15px; margin: 0"><b style="color: #CBFF3B">Fix:</b> Spawn sightlines, spawn → site minimums and a collection similarity check became rules before the redesign (v1 archived, not deleted).</p>
+</li>
+
+<li style="background: #1D1A27; border-radius: 14px; padding: 18px 20px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #121019; background: #FF4FA0; padding: 3px 8px; border-radius: 4px">v2 redesign</span>
+<h3 class="h3" style="margin: 12px 0 8px; font-size: 17px; color: #FFFFFF">Doorways that couldn&#x27;t be walked</h3>
+<p style="font-size: 15px; margin: 0 0 8px; color: #C9C3D8">Five openings looked fine on the plan but weren&#x27;t connected: floors that met only at a corner (Rail Yard, Canal, Harbor) and passages that ran into a 1.5 m step with no ramp (Monastery).</p>
+<p style="font-size: 15px; margin: 0"><b style="color: #CBFF3B">Fix:</b> A detour warning: any route leg walking more than 1.8× its straight distance is flagged. It found the last two on its first run.</p>
+</li>
+
+<li style="background: #1D1A27; border-radius: 14px; padding: 18px 20px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #121019; background: #FF4FA0; padding: 3px 8px; border-radius: 4px">v2 review</span>
+<h3 class="h3" style="margin: 12px 0 8px; font-size: 17px; color: #FFFFFF">Two doors side by side are one door</h3>
+<p style="font-size: 15px; margin: 0 0 8px; color: #C9C3D8">v2 passed every spawn and variety rule, yet 15 of 25 sites could be attacked from only one front, and the AI never asked. The Cistern brief even sold two tunnels 2 m apart as &quot;two lines at once&quot;.</p>
+<p style="font-size: 15px; margin: 0"><b style="color: #CBFF3B">Fix:</b> A site-entrance check: two or more attacker entrances per site, 10 m or more apart. The check itself took two passes before it counted doors the way a defender would.</p>
+</li>
+
+<li style="background: #1D1A27; border-radius: 14px; padding: 18px 20px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #121019; background: #FF4FA0; padding: 3px 8px; border-radius: 4px">v2 redesign</span>
+<h3 class="h3" style="margin: 12px 0 8px; font-size: 17px; color: #FFFFFF">A crate doing a wall&#x27;s job</h3>
+<p style="font-size: 15px; margin: 0 0 8px; color: #C9C3D8">Moving a cover box off a label made Harbor&#x27;s A route 0.1 s too short: the box had been forcing the path round a corner.</p>
+<p style="font-size: 15px; margin: 0"><b style="color: #CBFF3B">Fix:</b> The route was lengthened in the walls, not the props, and the project rules now say a timing must never depend on a cover box.</p>
+</li>
+
+<li style="background: #1D1A27; border-radius: 14px; padding: 18px 20px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #121019; background: #FF4FA0; padding: 3px 8px; border-radius: 4px">v4 redesign</span>
+<h3 class="h3" style="margin: 12px 0 8px; font-size: 17px; color: #FFFFFF">Post-plant markers that couldn&#x27;t see the plant</h3>
+<p style="font-size: 15px; margin: 0 0 8px; color: #C9C3D8">The first v4 pass met &quot;two post-plant positions see the plant&quot; on every site, yet 7 of 70 markers were blind: three stood on cover boxes left on new platforms, four were blocked by a wall or box by under a metre.</p>
+<p style="font-size: 15px; margin: 0"><b style="color: #CBFF3B">Fix:</b> Every marked post must now see its plant, or the map fails. A helper searched 4 m around each blind marker for the nearest spot that works.</p>
+</li>
+
+<li style="background: #1D1A27; border-radius: 14px; padding: 18px 20px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #121019; background: #FF4FA0; padding: 3px 8px; border-radius: 4px">v4 redesign</span>
+<h3 class="h3" style="margin: 12px 0 8px; font-size: 17px; color: #FFFFFF">Wrong diagnosis, again</h3>
+<p style="font-size: 15px; margin: 0 0 8px; color: #C9C3D8">Cistern&#x27;s defender rotation went 0.2 s over target. The AI blamed the platform it had just added and moved it: no change. The real cause was a cover box it had moved onto the route&#x27;s start point.</p>
+<p style="font-size: 15px; margin: 0"><b style="color: #CBFF3B">Fix:</b> Read the route, not the last edit. The box moved; the platform stayed where it was.</p>
+</li>
+
+<li style="background: #1D1A27; border-radius: 14px; padding: 18px 20px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #121019; background: #FF4FA0; padding: 3px 8px; border-radius: 4px">v4 build</span>
+<h3 class="h3" style="margin: 12px 0 8px; font-size: 17px; color: #FFFFFF">Markers hidden under platforms</h3>
+<p style="font-size: 15px; margin: 0 0 8px; color: #C9C3D8">In Unreal, post-plant marks on the new raised platforms were missing: each was placed at its site&#x27;s floor height, underneath the platform.</p>
+<p style="font-size: 15px; margin: 0"><b style="color: #CBFF3B">Fix:</b> Each mark now takes the height of the floor it stands on. Found by looking at the capture, not by any check.</p>
+</li>
+
+<li style="background: #1D1A27; border-radius: 14px; padding: 18px 20px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #121019; background: #FF4FA0; padding: 3px 8px; border-radius: 4px">3D levels</span>
+<h3 class="h3" style="margin: 12px 0 8px; font-size: 17px; color: #FFFFFF">Markers floating over ramps</h3>
+<p style="font-size: 15px; margin: 0 0 8px; color: #C9C3D8">The new height probes found 12 post-plant markers floating up to 75 cm above the slope, on 8 maps. The first guess, that the callout text had collision, was wrong.</p>
+<p style="font-size: 15px; margin: 0"><b style="color: #CBFF3B">Fix:</b> mapgen now takes the slope&#x27;s height under each marker. The probes pass 1,342 of 1,342.</p>
+</li>
+
+<li style="background: #1D1A27; border-radius: 14px; padding: 18px 20px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #121019; background: #FF4FA0; padding: 3px 8px; border-radius: 4px">3D levels</span>
+<h3 class="h3" style="margin: 12px 0 8px; font-size: 17px; color: #FFFFFF">Every callout upside down</h3>
+<p style="font-size: 15px; margin: 0 0 8px; color: #C9C3D8">The overview camera looked from the attacker spawn. On maps with that spawn at the top of the plan, every floor label read upside down.</p>
+<p style="font-size: 15px; margin: 0"><b style="color: #CBFF3B">Fix:</b> The camera now looks from the plan&#x27;s bottom edge on every map, the same way the floor plan is read.</p>
+</li>
+
+</ul>
+<div style="margin-top: 56px; background: #F4EEDF; color: #15121C; border-radius: 20px; padding: clamp(20px, 3vw, 40px); border: 3px solid #CBFF3B; box-shadow: 8px 8px 0 #FF4FA0">
+<h3 class="h3" style="font-size: clamp(22px, 2.4vw, 30px)">The hardest one: greys that would not stay grey</h3>
+<p class="p" style="margin-top: 14px; max-width: 80ch">The first automated build had the right layout, but every surface came out in the wrong tone. A <span class="code">could not set 'Color'</span> warning on every material pointed the wrong way. Reading the materials back showed they were exact. A diagnostic run captured one level seven ways and found the two real causes: post-processing (exposure, tone curve, vignette, local exposure), and a render target that stored linear values without sRGB encoding. The text was black too: the engine's text material is lit, and these levels have no lights.</p>
+<div class="pair" style="margin-top: 24px">
+<figure class="pic"><img src="img/grey_before.webp" alt="Foundry capture before the fix: muddy mid-grey floors, black walls, black site letters, darker corners."><figcaption><b>Before:</b> post-processed. Floors and sites merge, walls crush to black, corners darken.</figcaption></figure>
+<figure class="pic"><img src="img/grey_after.webp" alt="Foundry capture after the fix: near-white floors, light grey sites, dark grey walls, faint grey site letters."><figcaption><b>After:</b> post-processing off, an sRGB target and an unlit text material.</figcaption></figure>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 14px; margin-top: 28px">
+<div style="background: #FFFFFF; border: 2px solid #15121C; border-radius: 10px; padding: 14px 16px"><b style="display: block; font-family: Bungee, sans-serif; font-weight: 400; font-size: 26px; line-height: 1.1"><s style="color: #6B6578; font-size: 18px">~195</s> 247</b><span style="font-size: 13.5px; color: #5E5869">floor grey (want 247)</span></div>
+<div style="background: #FFFFFF; border: 2px solid #15121C; border-radius: 10px; padding: 14px 16px"><b style="display: block; font-family: Bungee, sans-serif; font-weight: 400; font-size: 26px; line-height: 1.1"><s style="color: #6B6578; font-size: 18px">4</s> 58</b><span style="font-size: 13.5px; color: #5E5869">wall grey (want 58)</span></div>
+<div style="background: #FFFFFF; border: 2px solid #15121C; border-radius: 10px; padding: 14px 16px"><b style="display: block; font-family: Bungee, sans-serif; font-weight: 400; font-size: 26px; line-height: 1.1"><s style="color: #6B6578; font-size: 18px">0</s> 170</b><span style="font-size: 13.5px; color: #5E5869">site letter (want 170)</span></div>
+<div style="background: #FFFFFF; border: 2px solid #15121C; border-radius: 10px; padding: 14px 16px"><b style="display: block; font-family: Bungee, sans-serif; font-weight: 400; font-size: 26px; line-height: 1.1"><s style="color: #6B6578; font-size: 18px">0.95</s> 0.98</b><span style="font-size: 13.5px; color: #5E5869">typical wall overlap with the spec</span></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- GYM -->
+<section class="band lt" id="gym" style="background: #F4EEDF; color: #15121C">
+<div class="wrap" style="display: grid; gap: 56px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); align-items: start">
+<figure class="pic" style="transform: rotate(-1.5deg)"><img src="img/gym.webp" alt="Metrics gym preview from above: a run track with start and finish lines, a row of cover blocks from 50 to 250 cm, a wall of gaps from 100 to 600 cm, ramps from 15 to 53 degrees, a tunnel and a test site."><figcaption>The metrics gym, previewed from above: run track, cover heights, gap widths, ramp angles, a tunnel and a test site.</figcaption></figure>
+<div>
+<p class="tag" style="color: #B0145F">12 / Metrics gym</p>
+<h2 class="h2" style="color: #15121C">Before any map, I measured the player</h2>
+<p style="font-size: 18px; color: #5E5869; margin: 20px 0 0">A calibration level checks the pipeline and the numbers the rules rely on. Its axis markers caught the first real bug: the preview was rotated 180° from the Unreal Top view.</p>
+<ul style="list-style: none; padding: 0; margin: 24px 0 0">
+<li style="padding: 16px 0; border-top: 3px solid #15121C"><b style="display: block; font-family: Bungee, sans-serif; font-weight: 400; font-size: 16px; margin-bottom: 4px">Every ramp from 15° to 45° is walkable</b>That matches Unreal's ~44.8° walkable-floor limit. The design rules now cap ramps at 35° for readability, and a 53° ramp shows the cut-off.</li>
+<li style="padding: 16px 0; border-top: 3px solid #15121C"><b style="display: block; font-family: Bungee, sans-serif; font-weight: 400; font-size: 16px; margin-bottom: 4px">Even a 100 cm gap lets the player through</b>The capsule is 84 cm wide, so the width rules now describe how a space plays (door 200–300, main choke 400–700), not whether a player fits.</li>
+<li style="padding: 16px 0; border-top: 3px solid #15121C; border-bottom: 3px solid #15121C"><b style="display: block; font-family: Bungee, sans-serif; font-weight: 400; font-size: 16px; margin-bottom: 4px">A 50 m run takes 7.4 s at 675 cm/s</b>The UE character's walk speed is set to the same value, so validator timings and in-editor timings should agree.</li>
+</ul>
+<p style="background: #CBFF3B; border: 2px solid #15121C; border-radius: 12px; padding: 14px 16px; font-size: 15px; margin-top: 20px"><b>Still open:</b> timing the run track with a stopwatch in play mode, to confirm the 7.4 s prediction on the real character.</p>
+</div>
+</div>
+</section>
+
+<!-- TAKEAWAYS -->
+<section class="band" id="takeaways" style="background: #FF4FA0; color: #15121C">
+<div class="wrap">
+<p class="tag" style="color: #15121C">13 / Takeaways</p>
+<h2 class="h2" style="color: #15121C; text-shadow: 4px 4px 0 #CBFF3B; max-width: 24ch">What I learned about designing levels with an AI</h2>
+<div style="display: grid; gap: 28px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); margin-top: 40px">
+<div style="background: #15121C; color: #EEE9F7; border-radius: 18px; padding: 24px 26px">
+<h3 class="h3" style="color: #CBFF3B; margin-bottom: 14px; font-size: 22px">Where it carried the work</h3>
+<ul style="margin: 0; padding-left: 1.1em">
+<li style="margin-bottom: 12px">About 300 lines of Unreal Python for the first builder ran on the first try, apart from one guessed engine asset parameter.</li>
+<li style="margin-bottom: 12px">Eleven maps stayed consistent because they share one compiler, one validator and one rulebook. A rule changes in one place.</li>
+<li style="margin-bottom: 12px">Tools that check themselves: the capture checker measures wall overlap and pixel greys instead of trusting a log line, which is how the false "could not set" warning was exposed.</li>
+<li>Turning a review into code was fast: eye-height sightlines, shortest-walk timings and a collection similarity check were written and running against all eleven maps before the redesign started.</li>
+</ul>
+</div>
+<div style="background: #F4EEDF; color: #15121C; border-radius: 18px; padding: 24px 26px; border: 3px solid #15121C">
+<h3 class="h3" style="color: #B0145F; margin-bottom: 14px; font-size: 22px">Where it needed me, or a measurement</h3>
+<ul style="margin: 0; padding-left: 1.1em">
+<li style="margin-bottom: 12px">Engine-specific details are where it guesses: asset parameters, viewport orientation, how text renders.</li>
+<li style="margin-bottom: 12px">Visual bugs described in words get misdiagnosed. The labels took three attempts, and the greys were only solved with measured pixel values.</li>
+<li style="margin-bottom: 12px">Feel comes from walking the space. What is climbable and what reads as a choke came from the gym, not from the validator.</li>
+<li style="margin-bottom: 12px">Passing every number is not the same as a good map. The validator only knew the rules it was given; the spawn sightlines, spawn-side sites and the shared template were found by a player's eye, then made into rules.</li>
+<li style="margin-bottom: 12px">It happened twice. After the spawn rules, a second review found sites with one way in. Each review closed one gap; I expect the next one to find another, and the pipeline is built for that.</li>
+<li>The third gap came from outside: comparing the collection with shipped maps, in writing, showed it was flat, uniformly wide and verbose. Every one of those was a one-line count nobody had run.</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<footer style="background: #121019; color: #A9A3B8; font-size: 14px; padding: 32px max(5vw, 18px); border-top: 3px solid #CBFF3B">
+<div class="wrap" style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px"><span style="font-family: Bungee, sans-serif; color: #CBFF3B">AI Greybox Lab</span><span>Unreal Engine 5.6, Python 3 and Claude · December 2026 · All layouts original.</span></div>
+</footer>
+</div>
+</body>
+</html>

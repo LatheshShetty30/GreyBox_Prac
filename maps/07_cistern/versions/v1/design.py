@@ -1,0 +1,56 @@
+# 07 Cistern: original design. Units: metres. u -> right, v -> down. Defenders at the top.
+MAP = {
+    "id": "07_cistern",
+    "name": "Cistern",
+    "version": 1,
+    "theme": "Underground waterworks: tunnels, tanks, valve halls",
+    "identity": "Compact close-quarters map: 4 m tunnels, small sites, two parallel entries into each site "
+                "from a shared tank room. Fast timings by design.",
+    "areas": [
+        ["Defender Spawn", [38, 4, 54, 12], 0, "spawn_def"],
+        ["Attacker Spawn", [38, 78, 54, 88], 0, "spawn_atk"],
+        # A
+        ["A Site", [6, 18, 26, 36], 0, "site"],
+        ["Valve Hall", [18, 6, 38, 10], 0, "floor"],
+        ["A Pump Room", [10, 6, 18, 18], 0, "floor"],
+        ["A Culvert", [26, 32, 40, 36], 0, "floor"],
+        ["A Main Tunnel", [10, 36, 14, 56], 0, "floor"],
+        ["A Pipe", [20, 36, 24, 56], 0, "floor"],
+        ["Settling Tank", [6, 56, 28, 68], 0, "floor"],
+        ["West Gallery", [24, 68, 28, 82], 0, "floor"],
+        ["Inlet West", [28, 78, 38, 82], 0, "floor"],
+        ["Grate West", [28, 60, 44, 63], 0, "floor"],
+        # mid
+        ["Reservoir", [36, 36, 56, 52], 0, "floor"],
+        ["Overflow", [44, 12, 48, 36], 0, "floor"],
+        ["Sluice", [44, 52, 48, 78], 0, "floor"],
+        # B
+        ["B Site", [66, 18, 86, 36], 0, "site"],
+        ["Drain Hall", [54, 6, 74, 10], 0, "floor"],
+        ["B Filter Room", [74, 6, 82, 18], 0, "floor"],
+        ["B Culvert", [52, 32, 66, 36], 0, "floor"],
+        ["B Main Tunnel", [78, 36, 82, 56], 0, "floor"],
+        ["B Pipe", [68, 36, 72, 56], 0, "floor"],
+        ["Sediment Tank", [64, 56, 86, 68], 0, "floor"],
+        ["East Gallery", [64, 68, 68, 82], 0, "floor"],
+        ["Inlet East", [54, 78, 64, 82], 0, "floor"],
+        ["Grate East", [48, 60, 64, 63], 0, "floor"],
+    ],
+    "ramps": [],
+    "cover": [
+        [10, 22, 12, 24, 200], [12, 22, 14, 24, 100], [20, 28, 22, 30, 160], [8, 30, 10, 32, 100],
+        [80, 22, 82, 24, 200], [78, 22, 80, 24, 100], [70, 28, 72, 30, 160], [82, 30, 84, 32, 100],
+        [44, 42, 46, 44, 160], [40, 47, 42, 49, 100], [50, 47, 52, 49, 100],
+        [14, 58, 16, 60, 160], [76, 58, 78, 60, 160],
+    ],
+    "routes": [
+        ["def_to_A", "def", [[46, 8], [18, 8], [14, 12], [14, 20]], [5, 9]],
+        ["def_to_B", "def", [[46, 8], [74, 8], [78, 12], [78, 20]], [5, 9]],
+        ["atk_to_A_main", "atk", [[46, 83], [33, 80], [26, 80], [26, 66], [12, 60], [12, 36]], [10, 15]],
+        ["atk_to_B_main", "atk", [[46, 83], [59, 80], [66, 80], [66, 66], [80, 60], [80, 36]], [10, 15]],
+        ["atk_to_mid", "atk", [[46, 83], [46, 52], [46, 46]], [5, 9]],
+        ["def_rotate_A_B", "def", [[18, 30], [26, 34], [39, 34], [41, 38], [51, 38], [53, 34], [66, 34],
+                                   [74, 30]], [8, 16]],
+        ["atk_rotate_A_B", "atk", [[12, 46], [12, 64], [28, 62.5], [64, 62.5], [80, 64], [80, 46]], [12, 24]],
+    ],
+}
