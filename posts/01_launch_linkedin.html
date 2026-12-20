@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launch post preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#121019;color:#EEE9F7;font:17px/1.55 'Bricolage Grotesque','Helvetica Neue',Arial,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(28px,4vw,56px) max(5vw,16px)}
+h1{font:400 clamp(30px,4vw,48px)/1.05 Bungee,sans-serif;margin:0;color:#fff;text-shadow:4px 4px 0 #FF4FA0}
+.sub{color:#C9C3D8;max-width:66ch;margin:16px 0 0}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 0}
+.tabs button,.btn{font:700 13px 'JetBrains Mono',monospace;min-height:44px;padding:10px 16px;border-radius:999px;border:2px solid #3A3550;background:transparent;color:#EEE9F7;cursor:pointer}
+.tabs button[aria-selected=true]{background:#CBFF3B;color:#121019;border-color:#CBFF3B}
+.btn{background:#FF4FA0;color:#121019;border-color:#FF4FA0}
+.btn:hover,.tabs button:hover{border-color:#CBFF3B}
+button:focus-visible{outline:3px solid #CBFF3B;outline-offset:2px}
+.grid{display:grid;gap:36px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));margin-top:28px;align-items:start}
+.feed{background:#F4EEDF;border-radius:16px;padding:clamp(12px,2vw,24px);border:3px solid #CBFF3B;box-shadow:8px 8px 0 #FF4FA0}
+.card{background:#fff;color:#191919;border-radius:10px;border:1px solid #ddd;font:14.5px/1.45 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;overflow:hidden}
+.who{display:flex;gap:10px;align-items:center;padding:14px 16px 6px}
+.av{width:48px;height:48px;border-radius:50%;background:#15121C;color:#CBFF3B;display:grid;place-items:center;font:400 18px Bungee,sans-serif;flex:none}
+.who b{display:block;font-size:14.5px}.who span{font-size:12.5px;color:#666}
+.text{padding:4px 16px 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.more{background:none;border:0;color:#666;font:inherit;cursor:pointer;padding:0}
+.more:hover{color:#0a66c2;text-decoration:underline}
+.card video,.card img{display:block;width:100%;height:auto;background:#000}
+.bar{display:flex;justify-content:space-around;border-top:1px solid #e5e5e5;padding:6px;color:#666;font-size:13.5px}
+.bar span{padding:8px}
+.side h2{font:400 20px Bungee,sans-serif;margin:0 0 12px;color:#CBFF3B}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stat{background:#1D1A27;border:2px solid #3A3550;border-radius:12px;padding:12px 14px}
+.stat b{display:block;font:400 26px/1.1 Bungee,sans-serif;color:#FF4FA0}
+.stat span{font-size:13.5px;color:#A9A3B8}
+.stat.ok b{color:#CBFF3B}
+.list{list-style:none;padding:0;margin:0}
+.list li{border-top:2px solid #3A3550;padding:12px 0;font-size:15px;color:#C9C3D8}
+.list li b{color:#fff}
+code{font:13px 'JetBrains Mono',monospace;background:rgba(127,127,127,.2);padding:1px 6px;border-radius:4px;overflow-wrap:anywhere}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#CBFF3B;color:#121019;font:700 14px 'JetBrains Mono',monospace;padding:12px 18px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Launch post, previewed</h1>
+  <p class="sub">How the LinkedIn post reads in a feed, folded at about 210 characters the way LinkedIn folds it, with its video. Copy puts the exact text on the clipboard, line breaks included. Replace <code>[link]</code> after you share the case study.</p>
+
+  <div class="tabs" role="tablist" aria-label="Post version">
+    <button role="tab" id="t-main" aria-selected="true">Main version</button>
+    <button role="tab" id="t-short" aria-selected="false">Short version</button>
+    <button class="btn" id="copy">Copy text</button>
+  </div>
+
+  <div class="grid">
+    <div class="feed">
+      <article class="card" aria-label="Post preview">
+        <div class="who"><div class="av">GB</div><div><b>You</b><span>Level design · now</span></div></div>
+        <div class="text" id="text"></div>
+        <video id="vid" controls preload="metadata" playsinline poster="../portfolio/case-study/video/08_greenhouse_pov.jpg">
+          <source src="../portfolio/case-study/video/08_greenhouse_pov.mp4" type="video/mp4">
+        </video>
+        <div class="bar" aria-hidden="true"><span>Like</span><span>Comment</span><span>Repost</span><span>Send</span></div>
+      </article>
+    </div>
+
+    <div class="side">
+      <h2>Checks</h2>
+      <div class="stats">
+        <div class="stat" id="s-chars"><b>0</b><span>characters (limit 3,000)</span></div>
+        <div class="stat" id="s-fold"><b>0</b><span>characters before "…more"</span></div>
+        <div class="stat" id="s-tags"><b>0</b><span>hashtags</span></div>
+        <div class="stat" id="s-link"><b>?</b><span>link</span></div>
+      </div>
+      <h2 style="margin-top:28px">Before you post</h2>
+      <ul class="list">
+        <li><b>Share the case study first.</b> It is visible only to you; once shared, put its link in place of <code>[link]</code>.</li>
+        <li><b>One video or several images,</b> not both. The video here is the Greenhouse first-person run (45 s, 4.8 MB): <code>portfolio/case-study/video/08_greenhouse_pov.mp4</code>.</li>
+        <li><b>For a carousel instead:</b> hero, checks v1/v2, plans v3/v4, the Foundry 3D close-up, from <code>portfolio/case-study/img/</code>. Convert .webp to PNG or JPG first.</li>
+        <li><b>Source:</b> <code>posts/01_launch_linkedin.md</code>. Edit there and here together.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const POSTS = {
+main: `I've always loved tactical FPS games, and Valorant is one of the most fun games I play with my friends. Every match left me with the same question: what thinking goes into a map like that? Why is a choke exactly that wide, why does a site have two ways in, why does a rotation take as long as it does?
+
+So I built a project to find out: 11 original 5v5 attack/defence maps, designed with Claude (AI) and blocked out in Unreal Engine 5.
+
+How it works:
+→ I describe a map in plain language
+→ Claude turns it into layout code
+→ Python tools time every route at run speed and check what each spawn can see
+→ One script builds all 11 maps in Unreal, captures them and checks the captures against the plan
+
+The interesting part wasn't the tooling. It was the reviews.
+
+Version 1 passed every number: all 83 routes inside their timing targets, zero errors. Then I reviewed it as a player, and the problems were obvious. On 9 of 11 maps the spawns could see each other. One site was a 0.7 s walk from the defender spawn. Every map was built on the same template.
+
+Each review became a rule in the validator before anything was redesigned:
+• No sightline between spawns. Sites at least 4 s from the defenders and 9 s from the attackers.
+• Every site needs two attacker entrances at least 10 m apart (15 of 25 sites had only one).
+• Height on every site, narrow chokes against open rooms, one-word callouts, and a plant spot every post-plant position can see.
+
+Four versions later, all 25 sites pass. Then I built every map again in 3D, with crates modelled in Blender, and rendered first-person runs from spawn to every site.
+
+What I learned about level design: timings are the skeleton, but how a map feels comes from what you see at each corner.
+What I learned about AI: it turns a rule into working code very fast, but it never once asked whether a site had only one way in. That part was my job.
+
+Every layout is original. Valorant inspired the questions, not the geometry. (Not affiliated with Riot Games.)
+
+Full case study with every version, chart and video: [link]
+
+What should I post next: a breakdown of one map, or everything the AI got wrong?
+
+#leveldesign #gamedev #UnrealEngine5 #Valorant #tacticalshooter #greybox #AI`,
+short: `I've always loved tactical FPS games, and Valorant is one of the most fun games I play with my friends. I wanted to understand the level design thinking behind maps like that, so I built this.
+
+11 original 5v5 maps, designed with Claude and blocked out in Unreal Engine 5. Python tools time every route at run speed, check what each spawn can see, and count the ways into every site.
+
+Version 1 passed every number. Then I reviewed it as a player: spawns that could see each other, a site 0.7 s from the defender spawn, and 11 maps on one template. Each problem became a rule, and it took four versions until all 25 sites passed.
+
+The biggest lesson: passing the numbers doesn't make a good map. The AI wrote every check I asked for, but finding what to check was the design work.
+
+All layouts are original. Not affiliated with Riot Games.
+
+Case study: [link]
+
+#leveldesign #gamedev #UnrealEngine5 #Valorant #AI`
+};
+const FOLD = 210;
+const $ = id => document.getElementById(id);
+let cur = 'main', open = false;
+
+function foldAt(t) {
+  // LinkedIn folds near 210 characters or after the third line, whichever comes first
+  const lines = t.split('\n');
+  let n = 0, i = 0;
+  for (; i < Math.min(3, lines.length); i++) n += lines[i].length + 1;
+  let cut = Math.min(FOLD, n - 1);
+  const sp = t.lastIndexOf(' ', cut);
+  return sp > 40 ? sp : cut;
+}
+
+function render() {
+  const t = POSTS[cur], box = $('text');
+  box.textContent = '';
+  const cut = foldAt(t);
+  if (open || cut >= t.length) {
+    box.textContent = t;
+  } else {
+    box.append(t.slice(0, cut) + '… ');
+    const b = document.createElement('button');
+    b.className = 'more'; b.textContent = 'more';
+    b.addEventListener('click', () => { open = true; render(); });
+    box.append(b);
+  }
+  const chars = [...t].length;
+  $('s-chars').querySelector('b').textContent = chars.toLocaleString();
+  $('s-chars').classList.toggle('ok', chars <= 3000);
+  $('s-fold').querySelector('b').textContent = cut;
+  $('s-tags').querySelector('b').textContent = (t.match(/#\w+/g) || []).length;
+  const hasPlaceholder = t.includes('[link]');
+  $('s-link').querySelector('b').textContent = hasPlaceholder ? 'to add' : 'set';
+  $('s-link').classList.toggle('ok', !hasPlaceholder);
+  for (const k of ['main', 'short']) $('t-' + k).setAttribute('aria-selected', k === cur);
+}
+
+function toast(msg) {
+  const el = $('toast'); el.textContent = msg; el.classList.add('on');
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1800);
+}
+
+async function copy() {
+  const t = POSTS[cur];
+  try { await navigator.clipboard.writeText(t); toast('Copied'); return; } catch (e) {}
+  const ta = document.createElement('textarea');
+  ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.append(ta); ta.select();
+  const ok = document.execCommand('copy'); ta.remove();
+  toast(ok ? 'Copied' : 'Copy failed: select the text by hand');
+}
+
+$('t-main').addEventListener('click', () => { cur = 'main'; open = false; render(); });
+$('t-short').addEventListener('click', () => { cur = 'short'; open = false; render(); });
+$('copy').addEventListener('click', copy);
+render();
+}
+</script>
+</body>
+</html>
